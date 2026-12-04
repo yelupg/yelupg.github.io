@@ -3,29 +3,319 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="noindex, nofollow" />
-    <meta name="description" content="yelupg.github.io GitHub Pages deployment check." />
-    <meta name="theme-color" content="#f3f1eb" />
-    <title>YELUPG | GitHub Pages</title>
+    <meta
+      name="description"
+      content="叶路平的个人简历，物联网应用技术专业，关注嵌入式开发、无线传感与设备原型。"
+    />
+    <meta name="theme-color" content="#f0eee7" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content="叶路平 | 物联网应用技术" />
+    <meta
+      property="og:description"
+      content="嵌入式开发 / 无线传感 / 物联网应用"
+    />
+    <meta
+      property="og:image"
+      content="https://yelupg.github.io/assets/esp32-cam-glasses.jpg"
+    />
+    <meta property="og:url" content="https://yelupg.github.io/" />
+    <link rel="preload" as="image" href="assets/esp32-cam-glasses.jpg" />
     <link rel="stylesheet" href="styles.css" />
+    <title>叶路平 | 物联网应用技术</title>
   </head>
   <body>
-    <main class="page-shell">
-      <header class="site-header">
-        <a class="wordmark" href="/" aria-label="YELUPG home">YELUPG</a>
-        <span class="status"><span class="status-dot" aria-hidden="true"></span>Deployment check</span>
-      </header>
-      <section class="hero" aria-labelledby="page-title">
-        <p class="eyebrow">GitHub Pages</p>
-        <h1 id="page-title">发布链路已准备就绪。</h1>
-        <p class="intro">这个临时页面用于验证网站地址、HTTPS 和移动端显示是否正常。测试通过后，再替换为正式的简历内容。</p>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="返回顶部">
+        <span class="brand-mark">YL</span>
+        <span>叶路平</span>
+      </a>
+      <nav class="main-nav" aria-label="主要导航">
+        <a href="#profile">简介</a>
+        <a href="#projects">项目</a>
+        <a href="#skills">技能</a>
+        <a class="nav-contact" href="#contact">联系我</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">RESUME / 2026</p>
+          <h1 id="hero-title">叶路平</h1>
+          <p class="hero-role">
+            物联网应用技术
+            <span>嵌入式 · 无线传感</span>
+          </p>
+          <p class="hero-lede">
+            从传感器端到无线通信，从硬件接线到程序调试，
+            喜欢把想法做成一个真正可以运行的原型。
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="mailto:soluping@163.com">
+              soluping@163.com
+            </a>
+            <a
+              class="button button-secondary"
+              href="https://github.com/yelupg"
+              target="_blank"
+              rel="noreferrer"
+            >
+              github.com/yelupg
+            </a>
+          </div>
+        </div>
+
+        <aside class="hero-facts" aria-label="个人信息概览">
+          <p class="mono-label">QUICK FACTS</p>
+          <dl>
+            <div>
+              <dt>方向</dt>
+              <dd>物联网工程</dd>
+            </div>
+            <div>
+              <dt>学历</dt>
+              <dd>物联网应用技术 / 专科</dd>
+            </div>
+            <div>
+              <dt>毕业</dt>
+              <dd>2026 届</dd>
+            </div>
+            <div>
+              <dt>所在地</dt>
+              <dd>江西 · 中国</dd>
+            </div>
+          </dl>
+        </aside>
       </section>
-      <section class="checks" aria-label="Deployment status">
-        <div class="check-row"><span class="check-index">01</span><span class="check-label">Static site</span><strong>Ready</strong></div>
-        <div class="check-row"><span class="check-index">02</span><span class="check-label">HTTPS</span><strong>Automatic</strong></div>
-        <div class="check-row"><span class="check-index">03</span><span class="check-label">Responsive layout</span><strong>Enabled</strong></div>
+
+      <div class="signal-bar" aria-label="核心信息">
+        <span>2026 届毕业生</span>
+        <span>江西现代职业技术学院</span>
+        <span>嵌入式 / 传感网 / 原型开发</span>
+        <span>开源与持续学习</span>
+      </div>
+
+      <section class="content-section" id="profile">
+        <div class="section-label">
+          <span>01</span>
+          <p>PROFILE</p>
+        </div>
+        <div class="section-body">
+          <p class="section-kicker">从硬件连接到功能跑通</p>
+          <h2>关注设备如何感知世界，<br />也关注它如何稳定工作。</h2>
+          <p class="lead">
+            物联网应用技术专业 2026 届毕业生，具备嵌入式、传感器和无线通信的
+            课程基础与项目实践。做过可穿戴图像采集原型，也完成过 ZigBee
+            节点组网、串口通信和 STM32 基础控制实训。
+          </p>
+
+          <div class="capability-grid">
+            <article>
+              <span class="item-number">01</span>
+              <h3>嵌入式开发</h3>
+              <p>ESP32-CAM、STM32 与 CC2530，理解 GPIO、中断、UART 和基础外设控制。</p>
+            </article>
+            <article>
+              <span class="item-number">02</span>
+              <h3>无线传感</h3>
+              <p>使用 BasicRF 完成节点组网，处理传感器数据、无线收发和状态告警。</p>
+            </article>
+            <article>
+              <span class="item-number">03</span>
+              <h3>完整实践</h3>
+              <p>习惯从硬件连接、程序实现到功能测试推进项目，并记录调试过程。</p>
+            </article>
+          </div>
+        </div>
       </section>
-      <footer class="site-footer"><span>yelupg.github.io</span><span>Minimal deployment test</span></footer>
+
+      <section class="content-section" id="projects">
+        <div class="section-label">
+          <span>02</span>
+          <p>SELECTED WORK</p>
+        </div>
+        <div class="section-body">
+          <p class="section-kicker">代表项目</p>
+          <h2>把课堂知识做成了可以测试的硬件。</h2>
+
+          <article class="project project-featured">
+            <div class="project-meta">
+              <span>01</span>
+              <span>毕业设计</span>
+              <span>2026</span>
+            </div>
+            <div class="project-layout">
+              <div class="project-copy">
+                <h3>基于 ESP32-CAM 的便携式运动眼镜图像采集系统</h3>
+                <p>
+                  将摄像头、主控、存储和供电模块集成到可穿戴结构中，
+                  完成从图像采集到 SD 卡存储的基础链路。
+                </p>
+                <ul>
+                  <li>完成摄像头初始化、图像采集和 SD 卡读写程序。</li>
+                  <li>完成静态、动态采集、存储及穿戴测试，验证核心功能。</li>
+                  <li>围绕低成本、便携化记录场景完成硬件集成与调试。</li>
+                </ul>
+                <p class="tech-line">ESP32-CAM · OV3660 · SD 存储 · Embedded C</p>
+              </div>
+              <figure class="project-visual">
+                <img
+                  src="assets/esp32-cam-glasses.jpg"
+                  alt="搭载 ESP32-CAM 模块的运动眼镜硬件原型"
+                  width="771"
+                  height="578"
+                />
+                <figcaption>硬件原型 / 运动眼镜与 ESP32-CAM 采集模块</figcaption>
+              </figure>
+            </div>
+          </article>
+
+          <article class="project">
+            <div class="project-meta">
+              <span>02</span>
+              <span>课程设计</span>
+              <span>ZigBee</span>
+            </div>
+            <div class="project-copy project-copy-wide">
+              <h3>基于 CC2530 的无线传感网络节点通信</h3>
+              <p>
+                使用 BasicRF 建立两个无线节点，实现按键触发、人体红外状态采集、
+                无线发送和串口状态输出。
+              </p>
+              <ul>
+                <li>配置网络 ID、信道与接收状态，完成节点 A/B 组网。</li>
+                <li>使用外部中断检测按键，周期读取 PIR 传感器状态。</li>
+                <li>节点 B 通过 UART 输出“有人 / 无人”并触发 LED 告警。</li>
+              </ul>
+              <p class="tech-line">CC2530 · ZigBee · BasicRF · IAR · UART · GPIO</p>
+            </div>
+          </article>
+
+          <article class="project">
+            <div class="project-meta">
+              <span>03</span>
+              <span>嵌入式实训</span>
+              <span>2025.03</span>
+            </div>
+            <div class="project-copy project-copy-wide">
+              <h3>STM32 嵌入式基础控制实训</h3>
+              <p>
+                通过 Keil MDK 和 Proteus 完成基础外设控制，
+                比较库函数与寄存器两种实现方式。
+              </p>
+              <ul>
+                <li>完成 LED、流水灯及数码管静态、动态显示控制。</li>
+                <li>使用寄存器方式理解 GPIO 配置和底层硬件控制流程。</li>
+              </ul>
+              <p class="tech-line">STM32 · Keil MDK · Proteus · GPIO · Register</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="content-section" id="skills">
+        <div class="section-label">
+          <span>03</span>
+          <p>CAPABILITIES</p>
+        </div>
+        <div class="section-body">
+          <p class="section-kicker">技能栈</p>
+          <h2>软硬件之间，保持完整的问题视图。</h2>
+
+          <div class="skill-grid">
+            <article>
+              <span class="item-number">A</span>
+              <h3>硬件与嵌入式</h3>
+              <p>ESP32-CAM / STM32 / CC2530 / GPIO / 中断 / UART</p>
+            </article>
+            <article>
+              <span class="item-number">B</span>
+              <h3>无线与传感</h3>
+              <p>ZigBee / BasicRF / 无线节点组网 / 人体红外传感</p>
+            </article>
+            <article>
+              <span class="item-number">C</span>
+              <h3>编程与数据</h3>
+              <p>C / C++ / Python / Java / MySQL / HTML / CSS / JavaScript</p>
+            </article>
+            <article>
+              <span class="item-number">D</span>
+              <h3>工具与协作</h3>
+              <p>Keil MDK / IAR / Proteus / Git / GitHub / VS Code / Office</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section background-section" id="background">
+        <div class="section-label">
+          <span>04</span>
+          <p>BACKGROUND</p>
+        </div>
+        <div class="section-body">
+          <div class="background-grid">
+            <article class="background-block">
+              <p class="section-kicker">教育背景</p>
+              <p class="background-date">2023.09 / 2026.06</p>
+              <h3>江西现代职业技术学院</h3>
+              <p>物联网应用技术 / 专科</p>
+              <p class="muted-copy">
+                主修传感网应用与开发、嵌入式技术与应用、电子技术基础、
+                MySQL 数据库、C++、Python、Java、Web 前端等课程。
+              </p>
+            </article>
+
+            <article class="background-block">
+              <p class="section-kicker">校内荣誉</p>
+              <ul class="award-list">
+                <li>
+                  <span>一等奖</span>
+                  校内技能节 · 信息技术
+                </li>
+                <li>
+                  <span>二等奖</span>
+                  校内技能节 · Python 程序设计
+                </li>
+                <li>
+                  <span>三等奖</span>
+                  校内技能节 · 物联网应用开发
+                </li>
+              </ul>
+              <p class="language-note">大学英语四级 · 普通话二级乙等</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact-band" id="contact">
+        <div class="contact-inner">
+          <div>
+            <p class="eyebrow">CONTACT / OPEN TO OPPORTUNITIES</p>
+            <h2>一起做点有用的设备。</h2>
+            <p>
+              如果你正在寻找物联网、嵌入式或无线传感方向的初级工程师，
+              欢迎通过邮件或 GitHub 联系我。
+            </p>
+          </div>
+          <div class="contact-links">
+            <a href="mailto:soluping@163.com">
+              <span>Email</span>
+              <strong>soluping@163.com</strong>
+            </a>
+            <a href="https://github.com/yelupg" target="_blank" rel="noreferrer">
+              <span>GitHub</span>
+              <strong>github.com/yelupg</strong>
+            </a>
+          </div>
+        </div>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <span>叶路平 · 2026</span>
+      <span>Built with GitHub Pages</span>
+    </footer>
   </body>
 </html>
