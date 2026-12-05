@@ -13,8 +13,8 @@
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="preload" href="assets/fonts/JetBrainsMono-500.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/SpaceGrotesk-600.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=apple-17" />
-    <script src="main.js?v=apple-17" defer></script>
+    <link rel="stylesheet" href="styles.css?v=apple-27" />
+    <script src="main.js?v=apple-27" defer></script>
   <title>Yelupg</title>
 </head>
 
@@ -38,24 +38,20 @@
   <main id="main" tabindex="-1">
     <!-- HERO 铭牌 -->
     <section class="hero" id="top" aria-labelledby="hero-title">
-      <p class="eyebrow hero-eyebrow">YELUPG / FUTURE SYSTEMS</p>
+      <p class="hero-world-peace" aria-label="World peace">
+        <span class="peace-dot" aria-hidden="true"></span>
+        <span>WORLD PEACE</span>
+      </p>
 
       <aside class="hero-facts" aria-label="个人信息概览">
-        <p class="mono-label">QUICK FACTS</p>
-        <dl>
-          <div>
-              <dt>叶路平 · 专业</dt>
-              <dd class="hero-major">
-                <span>物联网工程</span>
-                <span>/</span>
-                <span>区块链工程</span>
-              </dd>
-          </div>
-          <div>
-            <dt>方向</dt>
-            <dd>嵌入式 / 区块链应用</dd>
-          </div>
-        </dl>
+        <p class="hero-meta">
+          <span class="hero-meta-primary">
+            <strong>叶路平</strong>
+            <span aria-hidden="true">·</span>
+            物联网工程 / 区块链工程
+          </span>
+          <span class="hero-meta-secondary">嵌入式开发 · 区块链应用</span>
+        </p>
       </aside>
 
       <div class="hero-rule" aria-hidden="true"></div>
@@ -70,8 +66,8 @@
         <span>区块链应用 · 原型验证</span>
       </p>
       <p class="hero-lede">
-        关注设备、数据与可信记录之间的关系。
-        比起单一项目，更看重把技术变成可验证、可运行、可持续迭代的系统。
+        做能运行、能测试、也能继续迭代的东西。<br />
+        让技术不止停留在概念里。
       </p>
       <div class="hero-actions">
         <a class="button button-primary" href="mailto:soluping@163.com">
@@ -149,9 +145,9 @@
                 完成从图像采集到 SD 卡存储的基础链路。
               </p>
               <ul class="spec-list" data-reveal>
-                <li>完成摄像头初始化、图像采集和 SD 卡读写程序。</li>
-                <li>完成静态、动态采集、存储及穿戴测试，验证核心功能。</li>
-                <li>围绕低成本、便携化记录场景完成硬件集成与调试。</li>
+                <li>摄像头初始化、图像采集与 SD 卡读写。</li>
+                <li>完成静态、动态、存储及穿戴测试。</li>
+                <li>低成本、便携化硬件集成与联调。</li>
               </ul>
               <ul class="tech-tags" aria-label="技术栈" data-reveal>
                 <li>ESP32-CAM</li>
@@ -162,12 +158,7 @@
             </div>
           </div>
 
-          <p class="showcase-hint" aria-hidden="true">
-            <span class="hint-arrow">↔</span>
-            左右滑动查看更多
-          </p>
-
-          <div class="project-showcase" data-reveal-group aria-label="产品展示图">
+          <div class="project-showcase project-showcase-single" data-reveal-group aria-label="产品展示图">
             <figure class="showcase-panel" data-reveal>
               <picture>
                 <source type="image/webp"
@@ -180,20 +171,6 @@
               <figcaption>
                 <span>PRODUCT VIEW</span>
                 <strong>整机渲染</strong>
-              </figcaption>
-            </figure>
-            <figure class="showcase-panel" data-reveal>
-              <picture>
-                <source type="image/webp"
-                  srcset="assets/optimized/goggles-exploded-520.webp 520w, assets/optimized/goggles-exploded-720.webp 720w, assets/optimized/goggles-exploded-960.webp 960w"
-                  sizes="(max-width: 680px) 84vw, 50vw" />
-                <img src="assets/goggles-exploded.jpg"
-                  alt="智能摄像护目镜拆解结构图，展示护目镜外壳、OV3660 摄像头、ESP32-CAM 主控、MB 下载底板和移动电源"
-                  width="1167" height="847" loading="lazy" decoding="async" />
-              </picture>
-              <figcaption>
-                <span>EXPLODED VIEW</span>
-                <strong>结构拆解</strong>
               </figcaption>
             </figure>
           </div>
@@ -245,11 +222,16 @@
                 </picture>
                 <figcaption>零件清单</figcaption>
               </figure>
-              <div class="media-note" data-reveal>
-                <span>SYSTEM CHECK</span>
-                <strong>图像采集 → SD 存储</strong>
-                <p>ESP32-CAM 与 OV3660 组成可穿戴采集链路，完成组装和基础测试。</p>
-              </div>
+              <figure class="media-tile media-tile-exploded" data-reveal>
+                <picture>
+                  <source type="image/webp"
+                    srcset="assets/optimized/goggles-exploded-520.webp 520w, assets/optimized/goggles-exploded-720.webp 720w, assets/optimized/goggles-exploded-960.webp 960w"
+                    sizes="(max-width: 680px) 48vw, 33vw" />
+                  <img src="assets/goggles-exploded.jpg"
+                    alt="智能摄像护目镜拆解结构图，展示护目镜外壳、OV3660 摄像头、ESP32-CAM 主控、MB 下载底板和移动电源"
+                    width="1167" height="847" loading="lazy" decoding="async" />
+                </picture>
+              </figure>
             </div>
           </div>
         </div>

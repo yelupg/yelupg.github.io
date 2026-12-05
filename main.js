@@ -180,6 +180,68 @@
     sync();
   }
 
+  // ---- 项目图片轻微景深：仅精细指针设备启用 ----
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const depthTargets = Array.from(
+    document.querySelectorAll(".showcase-panel, .media-tile")
+  );
+
+  if (depthTargets.length && finePointer.matches && !reduceQuery.matches) {
+    depthTargets.forEach((target) => {
+      let frame = 0;
+      let latestEvent = null;
+
+      const resetDepth = () => {
+        if (frame) window.cancelAnimationFrame(frame);
+        frame = 0;
+        target.classList.remove("depth-tilting");
+        target.style.setProperty("--depth-rotate-x", "0deg");
+        target.style.setProperty("--depth-rotate-y", "0deg");
+        target.style.setProperty("--depth-image-x", "0px");
+        target.style.setProperty("--depth-image-y", "0px");
+      };
+
+      const applyDepth = () => {
+        frame = 0;
+        if (!latestEvent) return;
+
+        const rect = target.getBoundingClientRect();
+        const x = Math.max(
+          -1,
+          Math.min(1, ((latestEvent.clientX - rect.left) / rect.width - 0.5) * 2)
+        );
+        const y = Math.max(
+          -1,
+          Math.min(1, ((latestEvent.clientY - rect.top) / rect.height - 0.5) * 2)
+        );
+
+        target.style.setProperty("--depth-rotate-x", `${(-y * 1.5).toFixed(2)}deg`);
+        target.style.setProperty("--depth-rotate-y", `${(x * 1.5).toFixed(2)}deg`);
+        target.style.setProperty("--depth-image-x", `${(x * 5).toFixed(2)}px`);
+        target.style.setProperty("--depth-image-y", `${(y * 4).toFixed(2)}px`);
+      };
+
+      const scheduleDepth = (event) => {
+        if (event.pointerType && event.pointerType !== "mouse") return;
+        latestEvent = event;
+        if (!frame) frame = window.requestAnimationFrame(applyDepth);
+      };
+
+      target.addEventListener(
+        "pointerenter",
+        (event) => {
+          if (event.pointerType && event.pointerType !== "mouse") return;
+          target.classList.add("depth-tilting");
+          scheduleDepth(event);
+        },
+        { passive: true }
+      );
+      target.addEventListener("pointermove", scheduleDepth, { passive: true });
+      target.addEventListener("pointerleave", resetDepth);
+      target.addEventListener("pointercancel", resetDepth);
+    });
+  }
+
   // ---- 移动吸底邮件按钮：hero CTA 与联系带都不在视口时显示 ----
   const sticky = document.querySelector(".sticky-cta");
   const stickyZones = [
