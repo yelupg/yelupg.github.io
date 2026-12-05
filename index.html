@@ -13,8 +13,8 @@
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="preload" href="assets/fonts/JetBrainsMono-500.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/SpaceGrotesk-600.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=apple-11" />
-    <script src="main.js?v=apple-11" defer></script>
+    <link rel="stylesheet" href="styles.css?v=apple-17" />
+    <script src="main.js?v=apple-17" defer></script>
   <title>Yelupg</title>
 </head>
 
@@ -31,7 +31,6 @@
     <nav class="main-nav" aria-label="主要导航">
       <a href="#projects">项目</a>
       <a href="#skills">技能</a>
-      <a href="#profile">简介</a>
       <a class="nav-contact" href="#contact">联系我</a>
     </nav>
   </header>
@@ -39,14 +38,18 @@
   <main id="main" tabindex="-1">
     <!-- HERO 铭牌 -->
     <section class="hero" id="top" aria-labelledby="hero-title">
-      <p class="eyebrow hero-eyebrow">PORTFOLIO / IOT &amp; BLOCKCHAIN</p>
+      <p class="eyebrow hero-eyebrow">YELUPG / FUTURE SYSTEMS</p>
 
       <aside class="hero-facts" aria-label="个人信息概览">
         <p class="mono-label">QUICK FACTS</p>
         <dl>
           <div>
-            <dt>叶路平</dt>
-            <dd>物联网工程 / 区块链工程</dd>
+              <dt>叶路平 · 专业</dt>
+              <dd class="hero-major">
+                <span>物联网工程</span>
+                <span>/</span>
+                <span>区块链工程</span>
+              </dd>
           </div>
           <div>
             <dt>方向</dt>
@@ -63,8 +66,8 @@
         <span>IS NOW</span>
       </p>
       <p class="hero-role">
-        物联网工程 / 区块链工程
-        <span>嵌入式 · 区块链应用</span>
+        嵌入式开发 / 无线传感
+        <span>区块链应用 · 原型验证</span>
       </p>
       <p class="hero-lede">
         关注设备、数据与可信记录之间的关系。
@@ -86,30 +89,30 @@
     <!-- SIGNAL 跑马灯 -->
     <section class="signal-bar" aria-label="核心信息">
       <ul class="signal-list visually-hidden">
-        <li>物联网工程</li>
-        <li>区块链工程</li>
         <li>嵌入式开发</li>
-        <li>可穿戴原型</li>
+        <li>无线传感</li>
+        <li>区块链应用</li>
+        <li>原型验证</li>
       </ul>
       <div class="signal-track" aria-hidden="true">
         <div class="signal-group">
-          <span class="signal-item">物联网工程</span>
-          <span class="signal-sep">·</span>
-          <span class="signal-item">区块链工程</span>
-          <span class="signal-sep">·</span>
           <span class="signal-item">嵌入式开发</span>
           <span class="signal-sep">·</span>
-          <span class="signal-item">可穿戴原型</span>
+          <span class="signal-item">无线传感</span>
+          <span class="signal-sep">·</span>
+          <span class="signal-item">区块链应用</span>
+          <span class="signal-sep">·</span>
+          <span class="signal-item">原型验证</span>
           <span class="signal-sep">·</span>
         </div>
         <div class="signal-group">
-          <span class="signal-item">物联网工程</span>
-          <span class="signal-sep">·</span>
-          <span class="signal-item">区块链工程</span>
-          <span class="signal-sep">·</span>
           <span class="signal-item">嵌入式开发</span>
           <span class="signal-sep">·</span>
-          <span class="signal-item">可穿戴原型</span>
+          <span class="signal-item">无线传感</span>
+          <span class="signal-sep">·</span>
+          <span class="signal-item">区块链应用</span>
+          <span class="signal-sep">·</span>
+          <span class="signal-item">原型验证</span>
           <span class="signal-sep">·</span>
         </div>
       </div>
@@ -124,7 +127,7 @@
         </div>
         <div class="section-intro">
           <p class="section-kicker">代表项目</p>
-          <h2 id="projects-title">项目只是验证想法的一种方式。</h2>
+          <h2 id="projects-title">用原型回答问题</h2>
         </div>
       </div>
 
@@ -159,6 +162,42 @@
             </div>
           </div>
 
+          <p class="showcase-hint" aria-hidden="true">
+            <span class="hint-arrow">↔</span>
+            左右滑动查看更多
+          </p>
+
+          <div class="project-showcase" data-reveal-group aria-label="产品展示图">
+            <figure class="showcase-panel" data-reveal>
+              <picture>
+                <source type="image/webp"
+                  srcset="assets/optimized/goggles-render-520.webp 520w, assets/optimized/goggles-render-720.webp 720w, assets/optimized/goggles-render-960.webp 960w"
+                  sizes="(max-width: 680px) 84vw, 50vw" />
+                <img src="assets/goggles-render.jpg"
+                  alt="智能眼镜摄像头产品渲染图，展示 OV3660 传感器、1080P 高清录制、120 度广角与轻量佩戴设计"
+                  width="1126" height="844" loading="lazy" decoding="async" />
+              </picture>
+              <figcaption>
+                <span>PRODUCT VIEW</span>
+                <strong>整机渲染</strong>
+              </figcaption>
+            </figure>
+            <figure class="showcase-panel" data-reveal>
+              <picture>
+                <source type="image/webp"
+                  srcset="assets/optimized/goggles-exploded-520.webp 520w, assets/optimized/goggles-exploded-720.webp 720w, assets/optimized/goggles-exploded-960.webp 960w"
+                  sizes="(max-width: 680px) 84vw, 50vw" />
+                <img src="assets/goggles-exploded.jpg"
+                  alt="智能摄像护目镜拆解结构图，展示护目镜外壳、OV3660 摄像头、ESP32-CAM 主控、MB 下载底板和移动电源"
+                  width="1167" height="847" loading="lazy" decoding="async" />
+              </picture>
+              <figcaption>
+                <span>EXPLODED VIEW</span>
+                <strong>结构拆解</strong>
+              </figcaption>
+            </figure>
+          </div>
+
           <div class="project-gallery" data-reveal-group>
             <div class="project-gallery-head" data-reveal>
               <span>WEARABLE TEST</span>
@@ -179,12 +218,12 @@
               <figure class="media-tile" data-reveal>
                 <picture>
                   <source type="image/webp"
-                    srcset="assets/optimized/goggles-parts-520.webp 520w, assets/optimized/goggles-parts-960.webp 960w"
-                    sizes="(max-width: 680px) 42vw, 33vw" />
-                  <img src="assets/goggles-parts.jpg" alt="木桌上平铺的项目零件：透明护目镜、移动电源、ESP32-CAM 模块、下载底板、摄像头排线、USB 线和两支胶水"
-                    width="1455" height="1092" loading="lazy" decoding="async" />
+                    srcset="assets/optimized/goggles-bear-480.webp 480w, assets/optimized/goggles-bear-693.webp 693w"
+                    sizes="(max-width: 680px) 48vw, 33vw" />
+                  <img src="assets/goggles-bear.jpg" alt="草莓熊玩偶戴着透明护目镜，镜腿装有摄像头模组，旁边放着移动电源和导线"
+                    width="693" height="520" loading="lazy" decoding="async" />
                 </picture>
-                <figcaption>零件清单</figcaption>
+                <figcaption>测试花絮</figcaption>
               </figure>
               <figure class="media-tile" data-reveal>
                 <picture>
@@ -196,15 +235,15 @@
                 </picture>
                 <figcaption>组装完成</figcaption>
               </figure>
-              <figure class="media-tile media-tile-bear" data-reveal>
+              <figure class="media-tile media-tile-parts" data-reveal>
                 <picture>
                   <source type="image/webp"
-                    srcset="assets/optimized/goggles-bear-480.webp 480w, assets/optimized/goggles-bear-693.webp 693w"
-                    sizes="(max-width: 680px) 48vw, 33vw" />
-                  <img src="assets/goggles-bear.jpg" alt="草莓熊玩偶戴着透明护目镜，镜腿装有摄像头模组，旁边放着移动电源和导线" width="693"
-                    height="520" loading="lazy" decoding="async" />
+                    srcset="assets/optimized/goggles-parts-520.webp 520w, assets/optimized/goggles-parts-960.webp 960w"
+                    sizes="(max-width: 680px) 52vw, 33vw" />
+                  <img src="assets/goggles-parts.jpg" alt="木桌上平铺的项目零件：透明护目镜、移动电源、ESP32-CAM 模块、下载底板、摄像头排线、USB 线和两支胶水"
+                    width="1455" height="1092" loading="lazy" decoding="async" />
                 </picture>
-                <figcaption>测试花絮</figcaption>
+                <figcaption>零件清单</figcaption>
               </figure>
               <div class="media-note" data-reveal>
                 <span>SYSTEM CHECK</span>
@@ -216,60 +255,6 @@
         </div>
       </article>
 
-      <!-- D. 项目 02 / 03 日志行 -->
-      <div class="wrap">
-        <div class="project-log-grid">
-          <article class="project project-log" data-reveal aria-labelledby="project-2-title">
-            <p class="project-meta">
-              <span>02</span>
-              <span>课程设计</span>
-              <span>ZigBee</span>
-            </p>
-            <h3 id="project-2-title">基于 CC2530 的无线传感网络节点通信</h3>
-            <p>
-              使用 BasicRF 建立两个无线节点，实现按键触发、人体红外状态采集、
-              无线发送和串口状态输出。
-            </p>
-            <ul>
-              <li>配置网络 ID、信道与接收状态，完成节点 A/B 组网。</li>
-              <li>使用外部中断检测按键，周期读取 PIR 传感器状态。</li>
-              <li>节点 B 通过 UART 输出“有人 / 无人”并触发 LED 告警。</li>
-            </ul>
-            <ul class="tech-tags" aria-label="技术栈">
-              <li>CC2530</li>
-              <li>ZigBee</li>
-              <li>BasicRF</li>
-              <li>IAR</li>
-              <li>UART</li>
-              <li>GPIO</li>
-            </ul>
-          </article>
-
-          <article class="project project-log" data-reveal aria-labelledby="project-3-title">
-            <p class="project-meta">
-              <span>03</span>
-              <span>嵌入式实训</span>
-              <span>2025.03</span>
-            </p>
-            <h3 id="project-3-title">STM32 嵌入式基础控制实训</h3>
-            <p>
-              通过 Keil MDK 和 Proteus 完成基础外设控制，
-              比较库函数与寄存器两种实现方式。
-            </p>
-            <ul>
-              <li>完成 LED、流水灯及数码管静态、动态显示控制。</li>
-              <li>使用寄存器方式理解 GPIO 配置和底层硬件控制流程。</li>
-            </ul>
-            <ul class="tech-tags" aria-label="技术栈">
-              <li>STM32</li>
-              <li>Keil MDK</li>
-              <li>Proteus</li>
-              <li>GPIO</li>
-              <li>Register</li>
-            </ul>
-          </article>
-        </div>
-      </div>
     </section>
 
     <!-- 02 CAPABILITIES -->
@@ -337,26 +322,6 @@
             </ul>
           </li>
         </ol>
-      </div>
-    </section>
-
-    <!-- 03 PROFILE -->
-    <section class="section" id="profile" aria-labelledby="profile-title">
-      <div class="wrap profile-grid">
-        <div class="section-label profile-label">
-          <span>03</span>
-          <p>PROFILE</p>
-        </div>
-
-        <div class="profile-side" data-reveal>
-          <p class="section-kicker">从硬件连接到功能跑通</p>
-          <h2 id="profile-title">关注设备如何感知世界，<br />也关注它如何稳定工作。</h2>
-          <p class="lead">
-            具备物联网工程与区块链工程学习背景，关注嵌入式设备、网络通信与
-            区块链应用。做过可穿戴图像采集原型，也完成过 ZigBee 节点组网、
-            串口通信和 STM32 基础控制实训。
-          </p>
-        </div>
       </div>
     </section>
 
