@@ -672,7 +672,11 @@ img {
 }
 
 .project-visual .figure-media img {
-  aspect-ratio: 4 / 5;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+  background: var(--page);
 }
 
 .process {
@@ -1143,7 +1147,10 @@ button:focus-visible {
   }
 
   .project-visual .figure-media img {
-    aspect-ratio: 16 / 10;
+    width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: contain;
   }
 
   .capability-grid {
@@ -1354,7 +1361,10 @@ button:focus-visible {
   }
 
   .project-visual .figure-media img {
-    aspect-ratio: 4 / 3;
+    width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: contain;
   }
 
   .process {
