@@ -1,12 +1,21 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="no-js">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>页面不存在 | 叶路平</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="stylesheet" href="/styles.css?v=20261205-5" />
+    <meta name="theme-color" content="#F4F7F6" />
+    <link
+      rel="preload"
+      href="assets/fonts/JetBrainsMono-500.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="main.js" defer></script>
+    <title>页面不存在 | 叶路平</title>
   </head>
   <body>
     <div class="site-bg" aria-hidden="true">
@@ -15,15 +24,55 @@
       <div class="grid-texture"></div>
       <div class="noise"></div>
     </div>
-    <main class="hero not-found">
-      <div class="hero-copy">
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="叶路平，返回首页">
+        <span class="brand-mark" aria-hidden="true">YL</span>
+        <span class="brand-led" aria-hidden="true"></span>
+        <span class="brand-name">叶路平</span>
+      </a>
+    </header>
+
+    <main id="main" class="not-found" tabindex="-1" aria-labelledby="nf-title">
+      <div class="wrap not-found-copy">
         <p class="eyebrow">404 / PAGE NOT FOUND</p>
-        <h1>走错节点了。</h1>
-        <p class="hero-lede">这个地址不存在，返回首页继续浏览。</p>
+        <h1 id="nf-title">走错节点了。</h1>
+        <pre class="nf-log" aria-hidden="true"><span class="prompt">&gt;</span> GET /该地址
+&lt; HTTP 404 · NODE NOT FOUND</pre>
+        <p class="hero-lede">这个地址没有响应（404）。节点已离线，返回首页或直接查看项目。</p>
         <div class="hero-actions">
           <a class="button button-primary" href="/">返回首页</a>
+          <a class="button button-secondary" href="/#projects">
+            查看项目
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
+
+      <figure class="figure-card not-found-visual">
+        <div class="figure-media">
+          <img
+            class="img-warm"
+            src="assets/goggles-bear.jpg"
+            alt="草莓熊玩偶戴着透明护目镜，镜腿装有摄像头模组，旁边放着移动电源和导线"
+            width="693"
+            height="520"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+          <span class="figure-chip" aria-hidden="true">FIG.404 · 测试花絮</span>
+        </div>
+        <figcaption>草莓熊试戴护目镜原型 / 该节点未响应</figcaption>
+      </figure>
     </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>叶路平 · 2026</span>
+        <a href="mailto:soluping@163.com">soluping@163.com</a>
+      </div>
+    </footer>
   </body>
 </html>

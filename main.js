@@ -1,19 +1,22 @@
 (() => {
   "use strict";
 
-  const reduceMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
+  // 标记 JS 可用（吸底按钮等渐进增强依赖 .js）
+  const root = document.documentElement;
+  root.classList.add("js");
+  root.classList.remove("no-js");
 
-  // ---- scroll progress + topbar shadow ----
+  const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const hasIO = "IntersectionObserver" in window;
+
+  // ---- 滚动进度 + 顶栏 is-scrolled（rAF 节流） ----
   const progress = document.querySelector(".scroll-progress");
   const topbar = document.querySelector(".topbar");
-  let ticking = false;
 
-  const onScroll = () => {
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(() => {
+  if (progress || topbar) {
+    let ticking = false;
+
+    const update = () => {
       const doc = document.documentElement;
       const max = doc.scrollHeight - window.innerHeight;
       const ratio = max > 0 ? window.scrollY / max : 0;
@@ -24,31 +27,189 @@
         topbar.classList.toggle("is-scrolled", window.scrollY > 8);
       }
       ticking = false;
-    });
-  };
+    };
 
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+    const schedule = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    };
 
-  // ---- reveal on scroll ----
-  if (reduceMotion || !("IntersectionObserver" in window)) return;
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    update();
+  }
 
-  const targets = document.querySelectorAll(".section-body, .contact-inner");
-  if (!targets.length) return;
+  // ---- 滚动渐显 ----
+  const revealTargets = Array.from(document.querySelectorAll("[data-reveal]"));
+  const showAll = () => revealTargets.forEach((el) => el.classList.add("in"));
 
-  targets.forEach((el) => el.classList.add("reveal"));
-
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in");
-          io.unobserve(entry.target);
+  if (revealTargets.length) {
+    if (!reduceQuery.matches && hasIO) {
+      revealTargets.forEach((el) => {
+        const group = el.closest("[data-reveal-group]");
+        if (group) {
+          const siblings = Array.from(group.querySelectorAll("[data-reveal]"));
+          el.style.setProperty("--i", String(Math.min(5, siblings.indexOf(el))));
         }
-      }
-    },
-    { rootMargin: "0px 0px -12% 0px", threshold: 0.08 }
-  );
+        el.classList.add("reveal");
+      });
 
-  targets.forEach((el) => io.observe(el));
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add("in");
+            revealObserver.unobserve(entry.target);
+          }
+        },
+        { rootMargin: "0px 0px -10% 0px", threshold: 0.05 }
+      );
+
+      revealTargets.forEach((el) => revealObserver.observe(el));
+
+      const onMotionChange = (event) => {
+        if (!event.matches) return;
+        showAll();
+        revealObserver.disconnect();
+        reduceQuery.removeEventListener("change", onMotionChange);
+      };
+      if (typeof reduceQuery.addEventListener === "function") {
+        reduceQuery.addEventListener("change", onMotionChange);
+      } else if (typeof reduceQuery.addListener === "function") {
+        reduceQuery.addListener(onMotionChange);
+      }
+    } else {
+      // 减少动态效果 或 不支持 IO：直接终态
+      showAll();
+    }
+  }
+
+  // ---- scroll-spy ----
+  const navLinks = Array.from(document.querySelectorAll('.main-nav a[href^="#"]'));
+  const sections = Array.from(document.querySelectorAll("main section[id]"));
+
+  if (navLinks.length && sections.length && hasIO) {
+    const setCurrent = (id) => {
+      navLinks.forEach((link) => {
+        if (id && link.getAttribute("href") === `#${id}`) {
+          link.setAttribute("aria-current", "true");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    };
+
+    const spyObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          // hero 等没有对应链接的区块 → 全清
+          setCurrent(entry.target.id);
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+
+    sections.forEach((section) => spyObserver.observe(section));
+  }
+
+  // ---- 过程记录胶片条：上一张 / 下一张 + 计数 ----
+  const strip = document.querySelector(".process-strip");
+  const prevBtn = document.querySelector("[data-strip-prev]");
+  const nextBtn = document.querySelector("[data-strip-next]");
+  const countEl = document.querySelector(".process-count");
+
+  if (strip && prevBtn && nextBtn) {
+    const cards = Array.from(strip.querySelectorAll(".figure-card"));
+    const total = String(cards.length).padStart(2, "0");
+    const gap = 16;
+    let stripTicking = false;
+
+    const step = () => {
+      const first = cards[0];
+      return first ? first.getBoundingClientRect().width + gap : 360;
+    };
+
+    const sync = () => {
+      stripTicking = false;
+      const max = strip.scrollWidth - strip.clientWidth;
+      prevBtn.disabled = strip.scrollLeft <= 4;
+      nextBtn.disabled = strip.scrollLeft >= max - 4;
+      if (countEl && cards.length) {
+        const index = Math.min(
+          cards.length,
+          Math.max(1, Math.round(strip.scrollLeft / step()) + 1)
+        );
+        countEl.textContent = `${String(index).padStart(2, "0")} / ${total}`;
+      }
+    };
+
+    const scheduleSync = () => {
+      if (stripTicking) return;
+      stripTicking = true;
+      window.requestAnimationFrame(sync);
+    };
+
+    const go = (direction) => {
+      strip.scrollBy({ left: direction * step(), behavior: reduceQuery.matches ? "auto" : "smooth" });
+    };
+
+    prevBtn.addEventListener("click", () => go(-1));
+    nextBtn.addEventListener("click", () => go(1));
+
+    // 聚焦后 ←/→ 一次滚一卡，Home/End 到首尾；其它键不拦截
+    strip.addEventListener("keydown", (event) => {
+      const behavior = reduceQuery.matches ? "auto" : "smooth";
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        go(-1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        go(1);
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        strip.scrollTo({ left: 0, behavior });
+      } else if (event.key === "End") {
+        event.preventDefault();
+        strip.scrollTo({ left: strip.scrollWidth, behavior });
+      }
+    });
+    strip.addEventListener("scroll", scheduleSync, { passive: true });
+    window.addEventListener("resize", scheduleSync, { passive: true });
+    sync();
+  }
+
+  // ---- 移动吸底邮件按钮：hero CTA 与联系带都不在视口时显示 ----
+  const sticky = document.querySelector(".sticky-cta");
+  const stickyZones = [document.querySelector(".hero-actions"), document.querySelector("#contact")].filter(Boolean);
+
+  if (sticky && stickyZones.length && hasIO) {
+    const inView = new Set();
+    let stickyTicking = false;
+
+    const apply = () => {
+      stickyTicking = false;
+      sticky.classList.toggle("is-visible", inView.size === 0);
+    };
+
+    const scheduleSticky = () => {
+      if (stickyTicking) return;
+      stickyTicking = true;
+      window.requestAnimationFrame(apply);
+    };
+
+    const stickyObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) inView.add(entry.target);
+          else inView.delete(entry.target);
+        }
+        scheduleSticky();
+      },
+      { threshold: [0.15, 0.2] }
+    );
+
+    stickyZones.forEach((el) => stickyObserver.observe(el));
+  }
 })();
