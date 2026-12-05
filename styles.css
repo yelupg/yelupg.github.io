@@ -777,7 +777,7 @@ img {
 .media-gallery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, 220px);
+  grid-template-rows: repeat(2, 274px);
   gap: 12px;
 }
 
@@ -1585,7 +1585,7 @@ button:focus-visible {
 
   .media-gallery {
     grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-    grid-template-rows: 158px 158px 148px;
+    grid-template-rows: 121px 121px 148px;
     gap: 9px;
   }
 
