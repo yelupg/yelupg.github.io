@@ -398,8 +398,9 @@ img {
 
 .hero-visual img {
   width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
+  background: var(--night);
 }
 
 .hero-visual figcaption {
@@ -1261,24 +1262,25 @@ button:focus-visible {
   }
 
   .hero-visual img {
-    aspect-ratio: 4 / 3;
+    width: 100%;
+    height: auto;
   }
 
   .hero-visual figcaption {
-    right: 14px;
-    bottom: 14px;
-    left: 14px;
+    position: static;
+    padding: 14px;
     align-items: flex-start;
     flex-direction: column-reverse;
     gap: 8px;
+    background: var(--night);
   }
 
   .hero-visual figcaption strong {
-    padding: 7px 10px;
-    border-radius: 999px;
-    background: rgb(0 0 0 / 58%);
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
     font-size: 0.78rem;
-    backdrop-filter: blur(10px);
+    backdrop-filter: none;
   }
 
   .signal-track {

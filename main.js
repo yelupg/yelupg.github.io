@@ -182,7 +182,11 @@
 
   // ---- 移动吸底邮件按钮：hero CTA 与联系带都不在视口时显示 ----
   const sticky = document.querySelector(".sticky-cta");
-  const stickyZones = [document.querySelector(".hero-actions"), document.querySelector("#contact")].filter(Boolean);
+  const stickyZones = [
+    document.querySelector(".hero-actions"),
+    document.querySelector(".hero-visual"),
+    document.querySelector("#contact")
+  ].filter(Boolean);
 
   if (sticky && stickyZones.length && hasIO) {
     const inView = new Set();
