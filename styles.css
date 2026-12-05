@@ -790,6 +790,12 @@ img {
   background: var(--surface-soft);
 }
 
+.media-tile picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .media-tile img {
   width: 100%;
   height: 100%;

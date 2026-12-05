@@ -1,42 +1,26 @@
 <!doctype html>
 <html lang="zh-CN" class="no-js">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="叶路平的个人简历，物联网工程与区块链工程专业，关注嵌入式开发、无线传感与区块链应用。"
-    />
-    <meta name="theme-color" content="#f5f5f7" />
-    <meta property="og:type" content="profile" />
-    <meta property="og:title" content="Yelupg" />
-    <meta
-      property="og:description"
-      content="物联网工程 / 区块链工程 / 嵌入式开发"
-    />
-    <meta property="og:url" content="https://yelupg.github.io/" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link
-      rel="preload"
-      href="assets/fonts/JetBrainsMono-500.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="assets/fonts/SpaceGrotesk-600.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link rel="stylesheet" href="styles.css?v=apple-9" />
-    <script src="main.js?v=apple-9" defer></script>
-    <title>Yelupg</title>
-  </head>
-  <body>
-    <div class="scroll-progress" aria-hidden="true"></div>
-    <a class="skip-link" href="#main">跳到主要内容</a>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="叶路平的个人简历，物联网工程与区块链工程专业，关注嵌入式开发、无线传感与区块链应用。" />
+  <meta name="theme-color" content="#f5f5f7" />
+  <meta property="og:type" content="profile" />
+  <meta property="og:title" content="Yelupg" />
+  <meta property="og:description" content="物联网工程 / 区块链工程 / 嵌入式开发" />
+  <meta property="og:url" content="https://yelupg.github.io/" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preload" href="assets/fonts/JetBrainsMono-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/SpaceGrotesk-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css?v=apple-10" />
+    <script src="main.js?v=apple-10" defer></script>
+  <title>Yelupg</title>
+</head>
+
+<body>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">跳到主要内容</a>
 
   <header class="topbar">
     <a class="brand" href="#top" aria-label="叶路平，返回顶部">
@@ -183,23 +167,43 @@
             </div>
             <div class="media-gallery">
               <figure class="media-tile media-tile-featured" data-reveal>
-                <img src="assets/goggles-worn.jpg" alt="作者戴着护目镜对镜自拍，镜腿外侧固定着 ESP32-CAM 摄像头模组和连接线"
-                  width="763" height="1086" loading="lazy" decoding="async" />
+                <picture>
+                  <source type="image/webp"
+                    srcset="assets/optimized/goggles-worn-480.webp 480w, assets/optimized/goggles-worn-763.webp 763w"
+                    sizes="(max-width: 680px) 52vw, 33vw" />
+                  <img src="assets/goggles-worn.jpg" alt="作者戴着护目镜对镜自拍，镜腿外侧固定着 ESP32-CAM 摄像头模组和连接线" width="763"
+                    height="1086" loading="lazy" decoding="async" />
+                </picture>
                 <figcaption>佩戴实拍 / 结构验证</figcaption>
               </figure>
               <figure class="media-tile" data-reveal>
-                <img src="assets/goggles-parts.jpg" alt="木桌上平铺的项目零件：透明护目镜、移动电源、ESP32-CAM 模块、下载底板、摄像头排线、USB 线和两支胶水"
-                  width="1455" height="1092" loading="lazy" decoding="async" />
+                <picture>
+                  <source type="image/webp"
+                    srcset="assets/optimized/goggles-parts-520.webp 520w, assets/optimized/goggles-parts-960.webp 960w"
+                    sizes="(max-width: 680px) 42vw, 33vw" />
+                  <img src="assets/goggles-parts.jpg" alt="木桌上平铺的项目零件：透明护目镜、移动电源、ESP32-CAM 模块、下载底板、摄像头排线、USB 线和两支胶水"
+                    width="1455" height="1092" loading="lazy" decoding="async" />
+                </picture>
                 <figcaption>零件清单</figcaption>
               </figure>
               <figure class="media-tile" data-reveal>
-                <img src="assets/goggles-prototype.jpg" alt="放在木桌上的护目镜原型，左侧镜腿装有 ESP32-CAM 摄像头模组和排线"
-                  width="640" height="480" loading="lazy" decoding="async" />
+                <picture>
+                  <source type="image/webp"
+                    srcset="assets/optimized/goggles-prototype-480.webp 480w, assets/optimized/goggles-prototype-640.webp 640w"
+                    sizes="(max-width: 680px) 42vw, 33vw" />
+                  <img src="assets/goggles-prototype.jpg" alt="放在木桌上的护目镜原型，左侧镜腿装有 ESP32-CAM 摄像头模组和排线" width="640"
+                    height="480" loading="lazy" decoding="async" />
+                </picture>
                 <figcaption>组装完成</figcaption>
               </figure>
               <figure class="media-tile media-tile-bear" data-reveal>
-                <img src="assets/goggles-bear.jpg" alt="草莓熊玩偶戴着透明护目镜，镜腿装有摄像头模组，旁边放着移动电源和导线"
-                  width="693" height="520" loading="lazy" decoding="async" />
+                <picture>
+                  <source type="image/webp"
+                    srcset="assets/optimized/goggles-bear-480.webp 480w, assets/optimized/goggles-bear-693.webp 693w"
+                    sizes="(max-width: 680px) 48vw, 33vw" />
+                  <img src="assets/goggles-bear.jpg" alt="草莓熊玩偶戴着透明护目镜，镜腿装有摄像头模组，旁边放着移动电源和导线" width="693"
+                    height="520" loading="lazy" decoding="async" />
+                </picture>
                 <figcaption>测试花絮</figcaption>
               </figure>
               <div class="media-note" data-reveal>
