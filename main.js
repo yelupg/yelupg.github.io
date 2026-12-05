@@ -185,7 +185,7 @@
   const stickyZones = [
     document.querySelector(".hero-actions"),
     document.querySelector(".hero-visual"),
-    ...document.querySelectorAll(".project-visual, .process"),
+    document.querySelector(".project-gallery"),
     document.querySelector("#contact")
   ].filter(Boolean);
 
