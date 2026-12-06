@@ -893,11 +893,7 @@
       .replace(/\s+/g, " ");
   }
 
-  function hasChinese(value) {
-    return /[\u3400-\u9fff]/.test(value);
-  }
-
-  function splitChineseArticle(text) {
+  function splitArticleSentences(text) {
     const pieces = [];
     text
       .replace(/\r/g, "")
@@ -909,8 +905,12 @@
 
     return pieces
       .map(normalizePrompt)
-      .filter((prompt) => hasChinese(prompt) && prompt.length >= 4)
-      .slice(0, MAX_TASKS);
+      .filter((prompt) => prompt.length >= 8);
+  }
+
+  function sampleArticleSentences(text, count) {
+    const sentences = splitArticleSentences(text);
+    return shuffle(sentences).slice(0, Math.min(count, sentences.length, MAX_TASKS));
   }
 
   function shuffle(items) {
@@ -970,14 +970,20 @@
       return;
     }
 
+    const sampledSentences = sampleArticleSentences(article, count);
+    if (!sampledSentences.length) {
+      setFormStatus("没有找到适合练习的完整句子");
+      return;
+    }
+
     if (hasApi) {
-      setFormStatus(`AI 正在拆句并生成 ${count} 道练习...`);
+      setFormStatus(`AI 正在处理随机抽取的 ${sampledSentences.length} 句...`);
       setButtonBusy(elements.buildArticle, true, "AI 生成中...");
       try {
         const data = await apiRequest("/api/generate", {
           mode: "article",
-          text: article,
-          count
+          text: sampledSentences.join("\n"),
+          count: sampledSentences.length
         });
         const tasks = normalizeAiTasks(data.tasks, "article");
         if (!tasks.length) throw new Error("AI 没有返回有效题目");
@@ -990,13 +996,7 @@
       }
     }
 
-    const prompts = splitChineseArticle(article).slice(0, count);
-    if (!prompts.length) {
-      setFormStatus("AI 暂不可用，当前无法自动处理英文内容");
-      return;
-    }
-
-    const tasks = prompts.map((prompt, index) => ({
+    const tasks = sampledSentences.map((prompt, index) => ({
       id: createTaskId("article", prompt, index),
       prompt,
       reference: "",
