@@ -7,6 +7,12 @@
   const STORAGE_KEY = "yelupg.translation-lab.v1";
   const MAX_TASKS = 20;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const apiMeta = document.querySelector('meta[name="translation-lab-api"]');
+  const apiQuery = new URLSearchParams(window.location.search).get("api");
+  const API_BASE = String(apiQuery || (apiMeta && apiMeta.content) || "")
+    .trim()
+    .replace(/\/+$/, "");
+  const hasApi = /^https?:\/\//.test(API_BASE);
 
   const sourceLabels = {
     sample: "入门练习",
@@ -272,6 +278,14 @@
     referenceStatus: document.querySelector("#referenceStatus"),
     userAnswerDisplay: document.querySelector("#userAnswerDisplay"),
     referenceAnswer: document.querySelector("#referenceAnswer"),
+    aiFeedback: document.querySelector("#aiFeedback"),
+    meaningTag: document.querySelector("#meaningTag"),
+    naturalTag: document.querySelector("#naturalTag"),
+    aiCorrected: document.querySelector("#aiCorrected"),
+    grammarIssueList: document.querySelector("#grammarIssueList"),
+    aiExplanation: document.querySelector("#aiExplanation"),
+    aiAlternatives: document.querySelector("#aiAlternatives"),
+    alternativeList: document.querySelector("#alternativeList"),
     prevTask: document.querySelector("#prevTask"),
     nextTask: document.querySelector("#nextTask"),
     progressLabel: document.querySelector("#progressLabel"),
@@ -292,6 +306,8 @@
     buildCustom: document.querySelector("#buildCustom"),
     customText: document.querySelector("#customText"),
     formStatus: document.querySelector("#formStatus"),
+    historyList: document.querySelector("#historyList"),
+    historyCount: document.querySelector("#historyCount"),
     toast: document.querySelector("#toast")
   };
 
@@ -306,6 +322,7 @@
       drafts: {},
       submissions: {},
       checks: {},
+      grades: {},
       history: [],
       sessionTitle: "入门练习",
       source: "sample",
@@ -335,6 +352,7 @@
             ? parsed.submissions
             : {},
         checks: parsed.checks && typeof parsed.checks === "object" ? parsed.checks : {},
+        grades: parsed.grades && typeof parsed.grades === "object" ? parsed.grades : {},
         history: Array.isArray(parsed.history) ? parsed.history : [],
         sessionTitle: parsed.sessionTitle || "练习",
         source: parsed.source || "sample",
@@ -367,6 +385,97 @@
     return matches ? matches.length : 0;
   }
 
+  async function apiRequest(path, payload) {
+    if (!hasApi) throw new Error("AI 接口尚未配置");
+
+    const response = await fetch(`${API_BASE}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(65000)
+    });
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.error || `请求失败 (${response.status})`);
+    }
+    return data;
+  }
+
+  function setButtonBusy(button, busy, busyLabel) {
+    if (busy) {
+      button.dataset.idleLabel = button.textContent;
+      button.disabled = true;
+      button.textContent = busyLabel;
+      return;
+    }
+    button.disabled = false;
+    if (button.dataset.idleLabel) button.textContent = button.dataset.idleLabel;
+  }
+
+  function normalizeAiTasks(rawTasks, source) {
+    if (!Array.isArray(rawTasks)) return [];
+    return rawTasks
+      .map((task, index) => {
+        const prompt =
+          typeof task.promptZh === "string"
+            ? task.promptZh.trim()
+            : typeof task.prompt === "string"
+              ? task.prompt.trim()
+              : "";
+        if (!prompt) return null;
+        const reference =
+          typeof task.referenceEn === "string"
+            ? task.referenceEn.trim()
+            : typeof task.reference === "string"
+              ? task.reference.trim()
+              : "";
+
+        return {
+          id: createTaskId(source, prompt, index),
+          prompt,
+          reference,
+          hints: Array.isArray(task.hints)
+            ? task.hints.filter((hint) => typeof hint === "string").slice(0, 2)
+            : [],
+          level: task.level === "advanced" ? "advanced" : "basic",
+          focus: Array.isArray(task.focus)
+            ? task.focus.filter((item) => typeof item === "string").slice(0, 2)
+            : [],
+          source
+        };
+      })
+      .filter(Boolean);
+  }
+
+  function normalizeAiGrade(raw) {
+    const grade = raw && typeof raw === "object" ? raw : {};
+    return {
+      meaning: ["complete", "partial", "incomplete"].includes(grade.meaning)
+        ? grade.meaning
+        : "partial",
+      naturalness: ["natural", "understandable", "awkward"].includes(
+        grade.naturalness
+      )
+        ? grade.naturalness
+        : "understandable",
+      corrected: typeof grade.corrected === "string" ? grade.corrected : "",
+      grammarIssues: Array.isArray(grade.grammarIssues)
+        ? grade.grammarIssues
+            .filter((issue) => issue && typeof issue === "object")
+            .slice(0, 6)
+        : [],
+      alternatives: Array.isArray(grade.alternatives)
+        ? grade.alternatives
+            .filter((alternative) => typeof alternative === "string")
+            .slice(0, 2)
+        : [],
+      explanation:
+        typeof grade.explanation === "string" ? grade.explanation : "",
+      focus: Array.isArray(grade.focus) ? grade.focus.slice(0, 2) : []
+    };
+  }
+
   function isToday(timestamp) {
     if (!timestamp) return false;
     const date = new Date(timestamp);
@@ -388,6 +497,7 @@
 
     elements.todayCount.textContent = String(todayCount);
     elements.sessionDoneCount.textContent = `${completed}/${state.tasks.length}`;
+    renderHistory();
   }
 
   function renderSessionList() {
@@ -425,6 +535,115 @@
     elements.taskList.replaceChildren(fragment);
   }
 
+  function formatHistoryDate(timestamp) {
+    const date = new Date(timestamp);
+    if (Number.isNaN(date.getTime())) return "";
+    return new Intl.DateTimeFormat("zh-CN", {
+      month: "numeric",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    }).format(date);
+  }
+
+  function renderHistory() {
+    const history = state.history
+      .slice()
+      .sort((a, b) => b.submittedAt - a.submittedAt)
+      .slice(0, 8);
+    elements.historyCount.textContent = `${state.history.length} 句`;
+
+    if (!history.length) {
+      const empty = document.createElement("li");
+      empty.className = "history-empty";
+      empty.textContent = "完成第一句后，练习记录会出现在这里。";
+      elements.historyList.replaceChildren(empty);
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    history.forEach((item) => {
+      const row = document.createElement("li");
+      const copy = document.createElement("div");
+      const prompt = document.createElement("p");
+      const meta = document.createElement("div");
+      const answer = document.createElement("p");
+
+      row.className = "history-item";
+      prompt.className = "history-prompt";
+      prompt.textContent = item.prompt;
+      meta.className = "history-meta";
+      meta.textContent = `${item.sessionTitle || "练习"} · ${formatHistoryDate(item.submittedAt)}`;
+      copy.append(prompt, meta);
+
+      answer.className = "history-answer";
+      answer.textContent = item.answer || "已完成";
+      row.append(copy, answer);
+      fragment.append(row);
+    });
+    elements.historyList.replaceChildren(fragment);
+  }
+
+  function setFeedbackTag(element, text, tone) {
+    element.textContent = text;
+    element.classList.remove("is-positive", "is-warning", "is-negative");
+    if (tone) element.classList.add(tone);
+  }
+
+  function renderAiFeedback(grade) {
+    if (!grade) {
+      elements.aiFeedback.hidden = true;
+      return;
+    }
+
+    const meaningLabels = {
+      complete: ["意思完整", "is-positive"],
+      partial: ["意思基本完整", "is-warning"],
+      incomplete: ["有信息遗漏", "is-negative"]
+    };
+    const naturalLabels = {
+      natural: ["表达自然", "is-positive"],
+      understandable: ["表达可理解", "is-warning"],
+      awkward: ["表达不够自然", "is-negative"]
+    };
+    const meaning = meaningLabels[grade.meaning] || meaningLabels.partial;
+    const natural = naturalLabels[grade.naturalness] || naturalLabels.understandable;
+
+    elements.aiFeedback.hidden = false;
+    setFeedbackTag(elements.meaningTag, meaning[0], meaning[1]);
+    setFeedbackTag(elements.naturalTag, natural[0], natural[1]);
+    elements.aiCorrected.textContent = grade.corrected || "保持当前表达即可。";
+
+    const issueFragment = document.createDocumentFragment();
+    grade.grammarIssues.forEach((issue) => {
+      const item = document.createElement("li");
+      const change = document.createElement("strong");
+      const reason = document.createElement("span");
+      const original = issue.original || "原表达";
+      const correction = issue.correction || "建议修改";
+      change.textContent = `${original} → ${correction}`;
+      reason.textContent = issue.reason || "";
+      item.append(change, reason);
+      issueFragment.append(item);
+    });
+    elements.grammarIssueList.replaceChildren(issueFragment);
+
+    elements.aiExplanation.textContent =
+      grade.explanation || "AI 已完成语义、语法和自然度检查。";
+
+    const alternatives = Array.isArray(grade.alternatives)
+      ? grade.alternatives.filter(Boolean)
+      : [];
+    elements.aiAlternatives.hidden = alternatives.length === 0;
+    const alternativeFragment = document.createDocumentFragment();
+    alternatives.forEach((alternative) => {
+      const item = document.createElement("li");
+      item.textContent = alternative;
+      alternativeFragment.append(item);
+    });
+    elements.alternativeList.replaceChildren(alternativeFragment);
+  }
+
   function renderFeedback() {
     const task = currentTask();
     if (!task) {
@@ -441,16 +660,18 @@
     elements.feedback.hidden = false;
     elements.userAnswerDisplay.textContent = submission.text;
     elements.userAnswerDisplay.classList.toggle("is-empty", !submission.text);
+    const grade = state.grades[task.id];
 
     if (task.reference) {
-      elements.referenceStatus.textContent = "参考表达";
+      elements.referenceStatus.textContent = grade ? "AI 批改" : "参考表达";
       elements.referenceAnswer.textContent = task.reference;
       elements.referenceAnswer.classList.remove("is-empty");
     } else {
-      elements.referenceStatus.textContent = "自检模式";
+      elements.referenceStatus.textContent = grade ? "AI 批改" : "自检模式";
       elements.referenceAnswer.textContent = "这组句子没有参考译文。";
       elements.referenceAnswer.classList.add("is-empty");
     }
+    renderAiFeedback(grade);
 
     const checks = state.checks[task.id] || {};
     document.querySelectorAll("[data-check]").forEach((input) => {
@@ -530,7 +751,8 @@
     }, 260);
   }
 
-  function submitCurrentAnswer() {
+  async function submitCurrentAnswer() {
+    if (elements.submitAnswer.disabled) return;
     const task = currentTask();
     const text = elements.answerInput.value.trim();
     if (!task) return;
@@ -553,9 +775,14 @@
       prompt: task.prompt,
       sessionTitle: state.sessionTitle,
       source: task.source,
+      answer: text,
       submittedAt: state.submissions[task.id].submittedAt
     });
-    if (changed) state.checks[task.id] = {};
+    state.history = state.history.slice(-100);
+    if (changed) {
+      state.checks[task.id] = {};
+      delete state.grades[task.id];
+    }
 
     window.clearTimeout(draftTimer);
     elements.draftState.textContent = "已自动保存";
@@ -563,7 +790,32 @@
     renderFeedback();
     renderStats();
     renderSessionList();
-    showToast("已保存这次练习");
+
+    if (!hasApi) {
+      showToast("已保存，当前使用本地自检");
+      return;
+    }
+
+    setButtonBusy(elements.submitAnswer, true, "AI 批改中...");
+    elements.referenceStatus.textContent = "正在批改";
+    try {
+      const data = await apiRequest("/api/grade", {
+        promptZh: task.prompt,
+        referenceEn: task.reference || "",
+        userAnswer: text,
+        level: task.level
+      });
+      state.grades[task.id] = normalizeAiGrade(data.grade);
+      saveState();
+      renderFeedback();
+      renderHistory();
+      showToast("AI 批改完成");
+    } catch (error) {
+      showToast(`AI 批改未完成：${error.message}`);
+      renderFeedback();
+    } finally {
+      setButtonBusy(elements.submitAnswer, false);
+    }
   }
 
   function showToast(message) {
@@ -675,6 +927,7 @@
       drafts: {},
       submissions: {},
       checks: {},
+      grades: {},
       history: state.history,
       sessionTitle: title,
       source,
@@ -690,8 +943,34 @@
     });
   }
 
-  function buildArticleSession() {
-    const prompts = splitChineseArticle(elements.articleText.value);
+  async function buildArticleSession() {
+    const article = elements.articleText.value.trim();
+    if (!article) {
+      setFormStatus("请先粘贴包含中文句子的文章");
+      return;
+    }
+
+    if (hasApi) {
+      setFormStatus("AI 正在拆句并生成 5 道练习...");
+      setButtonBusy(elements.buildArticle, true, "AI 生成中...");
+      try {
+        const data = await apiRequest("/api/generate", {
+          mode: "article",
+          text: article,
+          count: 5
+        });
+        const tasks = normalizeAiTasks(data.tasks, "article");
+        if (!tasks.length) throw new Error("AI 没有返回有效题目");
+        setSession(tasks, `AI 文章练习 · ${tasks.length} 句`, "article");
+        return;
+      } catch (error) {
+        showToast(`AI 生成失败，已使用本地拆句：${error.message}`);
+      } finally {
+        setButtonBusy(elements.buildArticle, false);
+      }
+    }
+
+    const prompts = splitChineseArticle(article).slice(0, 5);
     if (!prompts.length) {
       setFormStatus("请先粘贴包含中文句子的文章");
       return;
@@ -744,13 +1023,35 @@
     setSession(tasks, `自选题 · ${tasks.length} 句`, "custom");
   }
 
-  function buildTopicSession() {
+  async function buildTopicSession() {
     const topic =
       document.querySelector('input[name="topic"]:checked')?.value || "campus";
     const level =
       document.querySelector('input[name="level"]:checked')?.value || "basic";
-    const tasks = buildTopicTasks(topic, level);
     const levelLabel = level === "advanced" ? "进阶" : "基础";
+
+    if (hasApi) {
+      setFormStatus("AI 正在围绕主题生成 5 道练习...");
+      setButtonBusy(elements.buildTopic, true, "AI 生成中...");
+      try {
+        const data = await apiRequest("/api/generate", {
+          mode: "topic",
+          topic,
+          level,
+          count: 5
+        });
+        const tasks = normalizeAiTasks(data.tasks, "topic");
+        if (!tasks.length) throw new Error("AI 没有返回有效题目");
+        setSession(tasks, `${topicLabels[topic]} · ${levelLabel}`, "topic");
+        return;
+      } catch (error) {
+        showToast(`AI 生成失败，已使用本地题库：${error.message}`);
+      } finally {
+        setButtonBusy(elements.buildTopic, false);
+      }
+    }
+
+    const tasks = buildTopicTasks(topic, level);
     setSession(tasks, `${topicLabels[topic]} · ${levelLabel}`, "topic");
   }
 
@@ -792,6 +1093,7 @@
     state.drafts = {};
     state.submissions = {};
     state.checks = {};
+    state.grades = {};
     const currentIds = new Set(state.tasks.map((task) => task.id));
     state.history = state.history.filter((item) => !currentIds.has(item.taskId));
     state.activeIndex = 0;

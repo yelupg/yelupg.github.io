@@ -1,0 +1,8 @@
+name = "yelupg-translation-lab"
+main = "src/index.js"
+compatibility_date = "2026-12-06"
+workers_dev = true
+
+[vars]
+DEEPSEEK_MODEL = "deepseek-flash"
+ALLOWED_ORIGINS = "https://yelupg.github.io,http://127.0.0.1:8177,http://localhost:8177"
