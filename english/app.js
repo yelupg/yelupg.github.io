@@ -262,7 +262,9 @@
   const elements = {
     todayCount: document.querySelector("#todayCount"),
     sessionDoneCount: document.querySelector("#sessionDoneCount"),
+    sessionDrawerMeta: document.querySelector("#sessionDrawerMeta"),
     sessionTitle: document.querySelector("#session-title"),
+    practiceCard: document.querySelector(".practice-card"),
     taskSource: document.querySelector("#taskSource"),
     taskLevel: document.querySelector("#taskLevel"),
     taskCounter: document.querySelector("#taskCounter"),
@@ -275,7 +277,9 @@
     submitAnswer: document.querySelector("#submitAnswer"),
     nextTaskTop: document.querySelector("#nextTaskTop"),
     feedback: document.querySelector("#feedback"),
+    feedbackDetails: document.querySelector("#feedbackDetails"),
     referenceStatus: document.querySelector("#referenceStatus"),
+    editAnswerButton: document.querySelector("#editAnswerButton"),
     userAnswerDisplay: document.querySelector("#userAnswerDisplay"),
     referenceAnswer: document.querySelector("#referenceAnswer"),
     aiFeedback: document.querySelector("#aiFeedback"),
@@ -497,6 +501,8 @@
 
     elements.todayCount.textContent = String(todayCount);
     elements.sessionDoneCount.textContent = `${completed}/${state.tasks.length}`;
+    elements.sessionDrawerMeta.textContent =
+      `${completed}/${state.tasks.length} 已完成`;
     renderHistory();
   }
 
@@ -648,16 +654,19 @@
     const task = currentTask();
     if (!task) {
       elements.feedback.hidden = true;
+      elements.practiceCard.classList.remove("is-reviewing");
       return;
     }
 
     const submission = state.submissions[task.id];
     if (!submission) {
       elements.feedback.hidden = true;
+      elements.practiceCard.classList.remove("is-reviewing");
       return;
     }
 
     elements.feedback.hidden = false;
+    elements.practiceCard.classList.add("is-reviewing");
     elements.userAnswerDisplay.textContent = submission.text;
     elements.userAnswerDisplay.classList.toggle("is-empty", !submission.text);
     const grade = state.grades[task.id];
@@ -672,6 +681,7 @@
       elements.referenceAnswer.classList.add("is-empty");
     }
     renderAiFeedback(grade);
+    elements.feedbackDetails.open = !grade;
 
     const checks = state.checks[task.id] || {};
     document.querySelectorAll("[data-check]").forEach((input) => {
@@ -731,6 +741,20 @@
 
   function hideFeedback() {
     elements.feedback.hidden = true;
+    elements.practiceCard.classList.remove("is-reviewing");
+  }
+
+  function editCurrentAnswer() {
+    hideFeedback();
+    elements.answerInput.focus({ preventScroll: true });
+    elements.answerInput.setSelectionRange(
+      elements.answerInput.value.length,
+      elements.answerInput.value.length
+    );
+    elements.practiceCard.scrollIntoView({
+      behavior: reducedMotion.matches ? "auto" : "smooth",
+      block: "start"
+    });
   }
 
   function saveDraftSoon() {
@@ -1137,6 +1161,7 @@
     });
 
     elements.submitAnswer.addEventListener("click", submitCurrentAnswer);
+    elements.editAnswerButton.addEventListener("click", editCurrentAnswer);
     elements.prevTask.addEventListener("click", () => goToTask(state.activeIndex - 1));
     elements.nextTask.addEventListener("click", () => goToTask(state.activeIndex + 1));
     elements.nextTaskTop.addEventListener("click", () => goToTask(state.activeIndex + 1));

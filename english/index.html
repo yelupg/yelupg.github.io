@@ -5,13 +5,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="译练室，叶路平的个性化翻译训练器，支持文章拆句、主题练习与自定义句子。" />
-  <meta name="theme-color" content="#f5f5f7" />
+  <meta name="theme-color" content="#eef0f2" />
   <meta name="translation-lab-api"
     content="https://yelupg-tion-lab-vbfrfegkmi.cn-hangzhou.fcapp.run" />
   <link rel="icon" type="image/png" href="../favicon.png" />
-  <link rel="stylesheet" href="../styles.css?v=apple-37" />
-  <link rel="stylesheet" href="practice.css?v=apple-37" />
-  <script src="app.js?v=apple-37" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=apple-38" />
+  <link rel="stylesheet" href="practice.css?v=apple-38" />
+  <script src="app.js?v=apple-38" defer></script>
   <title>译练室 | 叶路平</title>
 </head>
 
@@ -31,47 +31,36 @@
   </header>
 
   <main class="practice-main" id="main" tabindex="-1">
-    <section class="practice-intro" aria-labelledby="practice-title">
-      <div>
-        <p class="practice-kicker">译练室 / TRANSLATION PRACTICE LAB</p>
-        <h1 id="practice-title">把想说的话，<br /><span>写成英语。</span></h1>
-        <p class="practice-lede">个性化翻译训练器。从一篇文章、一个主题，或自己的句子开始，先写，再对照。</p>
-      </div>
-
-      <div class="practice-stats" aria-label="练习统计">
+    <section class="studio-header" aria-labelledby="practice-title">
+      <div class="studio-identity">
+        <span class="studio-seal" aria-hidden="true">译</span>
         <div>
-          <span>今日</span>
-          <strong id="todayCount">0</strong>
-          <small>句练习</small>
-        </div>
-        <div>
-          <span>本组</span>
-          <strong id="sessionDoneCount">0/4</strong>
-          <small>已完成</small>
+          <p class="practice-kicker">TRANSLATION PRACTICE LAB</p>
+          <h1 id="practice-title">译练室</h1>
+          <p class="studio-session"><span id="session-title">入门练习</span> · 先写，再改。</p>
         </div>
       </div>
-    </section>
-
-    <section class="workbench" aria-labelledby="session-title">
-      <header class="workbench-head">
-        <div>
-          <p class="practice-kicker">WORKBENCH</p>
-          <h2 id="session-title">入门练习</h2>
+      <div class="studio-tools">
+        <div class="studio-stats" aria-label="练习统计">
+          <span>今日 <strong id="todayCount">0</strong></span>
+          <span>本组 <strong id="sessionDoneCount">0/4</strong></span>
         </div>
         <button class="practice-button practice-button-primary" id="openSourceDialog" type="button">
           新建练习
         </button>
+      </div>
+    </section>
+
+    <article class="practice-card" aria-labelledby="prompt-text">
+      <header class="task-head">
+        <div class="task-labels">
+          <span class="task-source" id="taskSource">入门练习</span>
+          <span class="task-level" id="taskLevel">基础</span>
+        </div>
+        <span class="task-counter" id="taskCounter">01 / 04</span>
       </header>
 
-      <article class="practice-card" aria-labelledby="prompt-text">
-        <header class="task-head">
-          <div class="task-labels">
-            <span class="task-source" id="taskSource">入门练习</span>
-            <span class="task-level" id="taskLevel">基础</span>
-          </div>
-          <span class="task-counter" id="taskCounter">01 / 04</span>
-        </header>
-
+      <div class="writing-stage" id="writingStage">
         <p class="prompt-label">把这句话写成英文</p>
         <h2 class="prompt-text" id="prompt-text">我喜欢每天早上吃新鲜的苹果。</h2>
 
@@ -93,14 +82,37 @@
 
         <div class="answer-actions">
           <button class="practice-button practice-button-primary" id="submitAnswer" type="button">提交并批改</button>
-          <button class="practice-button practice-button-quiet" id="nextTaskTop" type="button">下一句</button>
+          <button class="practice-button practice-button-quiet" id="nextTaskTop" type="button">跳过</button>
+        </div>
+      </div>
+
+      <section class="feedback" id="feedback" aria-live="polite" hidden>
+        <header class="feedback-head">
+          <div>
+            <p class="practice-kicker">REVIEW</p>
+            <h3>批改结果</h3>
+          </div>
+          <div class="feedback-head-actions">
+            <span id="referenceStatus">AI 批改</span>
+            <button class="text-button" id="editAnswerButton" type="button">修改答案</button>
+          </div>
+        </header>
+
+        <div class="ai-feedback" id="aiFeedback" hidden>
+          <div class="ai-feedback-tags">
+            <span id="meaningTag"></span>
+            <span id="naturalTag"></span>
+          </div>
+          <div class="ai-corrected">
+            <span>修改后的表达</span>
+            <p id="aiCorrected"></p>
+          </div>
+          <ul class="grammar-issues" id="grammarIssueList"></ul>
+          <p class="ai-explanation" id="aiExplanation"></p>
         </div>
 
-        <section class="feedback" id="feedback" aria-live="polite" hidden>
-          <header class="feedback-head">
-            <h3>批改与对照</h3>
-            <span id="referenceStatus">AI 批改</span>
-          </header>
+        <details class="feedback-details" id="feedbackDetails">
+          <summary>对照与详细检查</summary>
 
           <div class="answer-compare">
             <div class="answer-column">
@@ -113,21 +125,9 @@
             </div>
           </div>
 
-          <div class="ai-feedback" id="aiFeedback" hidden>
-            <div class="ai-feedback-tags">
-              <span id="meaningTag"></span>
-              <span id="naturalTag"></span>
-            </div>
-            <div class="ai-corrected">
-              <span>修改后的表达</span>
-              <p id="aiCorrected"></p>
-            </div>
-            <ul class="grammar-issues" id="grammarIssueList"></ul>
-            <p class="ai-explanation" id="aiExplanation"></p>
-            <div class="ai-alternatives" id="aiAlternatives" hidden>
-              <span>也可以说</span>
-              <ul id="alternativeList"></ul>
-            </div>
+          <div class="ai-alternatives" id="aiAlternatives" hidden>
+            <span>也可以说</span>
+            <ul id="alternativeList"></ul>
           </div>
 
           <div class="self-check">
@@ -144,42 +144,43 @@
               表达自然，没有明显的中式英语
             </label>
           </div>
-        </section>
+        </details>
+      </section>
 
-        <footer class="task-nav">
-          <button class="task-nav-button" id="prevTask" type="button">上一句</button>
-          <div class="task-progress">
-            <span id="progressLabel">第 1 句，共 4 句</span>
-            <span class="progress-track" aria-hidden="true">
-              <i id="progressBar"></i>
-            </span>
-          </div>
-          <button class="task-nav-button" id="nextTask" type="button">下一句</button>
-        </footer>
-      </article>
+      <footer class="task-nav">
+        <button class="task-nav-button" id="prevTask" type="button">上一句</button>
+        <div class="task-progress">
+          <span id="progressLabel">第 1 句，共 4 句</span>
+          <span class="progress-track" aria-hidden="true">
+            <i id="progressBar"></i>
+          </span>
+        </div>
+        <button class="task-nav-button task-nav-next" id="nextTask" type="button">下一句</button>
+      </footer>
+    </article>
 
-      <section class="session-panel" aria-labelledby="session-list-title">
-        <header class="session-panel-head">
-          <div>
-            <p class="practice-kicker">THIS SESSION</p>
-            <h2 id="session-list-title">本组句子</h2>
-          </div>
-          <button class="text-button" id="clearSession" type="button">清空记录</button>
-        </header>
+    <details class="studio-drawer">
+      <summary>
+        <span>本组句子</span>
+        <span id="sessionDrawerMeta">0/4 已完成</span>
+      </summary>
+      <div class="drawer-content">
+        <h2 class="visually-hidden" id="session-list-title">本组句子</h2>
         <ol class="session-list" id="taskList"></ol>
-      </section>
+        <button class="text-button drawer-clear" id="clearSession" type="button">清空本组记录</button>
+      </div>
+    </details>
 
-      <section class="history-panel" aria-labelledby="history-title">
-        <header class="session-panel-head">
-          <div>
-            <p class="practice-kicker">RECENT PRACTICE</p>
-            <h2 id="history-title">练习历史</h2>
-          </div>
-          <span class="history-count" id="historyCount">0 句</span>
-        </header>
+    <details class="studio-drawer">
+      <summary>
+        <span>练习历史</span>
+        <span id="historyCount">0 句</span>
+      </summary>
+      <div class="drawer-content">
+        <h2 class="visually-hidden" id="history-title">练习历史</h2>
         <ol class="history-list" id="historyList"></ol>
-      </section>
-    </section>
+      </div>
+    </details>
   </main>
 
   <footer class="practice-footer">
