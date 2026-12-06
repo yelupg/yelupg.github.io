@@ -13,8 +13,8 @@
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="preload" href="assets/fonts/JetBrainsMono-500.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/SpaceGrotesk-600.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=apple-30" />
-    <script src="main.js?v=apple-30" defer></script>
+    <link rel="stylesheet" href="styles.css?v=apple-34" />
+    <script src="main.js?v=apple-34" defer></script>
   <title>Yelupg</title>
 </head>
 
@@ -29,7 +29,7 @@
       <span class="brand-name">叶路平</span>
     </a>
     <nav class="main-nav" aria-label="主要导航">
-      <a class="nav-practice" href="english/">英语练习</a>
+      <a class="nav-practice" href="english/">译练室</a>
       <a href="#projects">项目</a>
       <a href="#skills">技能</a>
       <a class="nav-contact" href="#contact">联系我</a>
@@ -81,6 +81,14 @@
         </a>
       </div>
 
+      <a class="hero-practice-entry" href="english/">
+        <span class="hero-practice-copy">
+          <span class="hero-practice-kicker">TRANSLATION PRACTICE LAB</span>
+          <strong>译练室</strong>
+          <span class="hero-practice-note">个性化翻译训练器 · 文章、主题与自选题</span>
+        </span>
+        <span class="hero-practice-arrow" aria-hidden="true">→</span>
+      </a>
     </section>
 
     <!-- SIGNAL 跑马灯 -->
@@ -193,7 +201,7 @@
                 </picture>
                 <figcaption>佩戴实拍 / 结构验证</figcaption>
               </figure>
-              <figure class="media-tile" data-reveal>
+              <figure class="media-tile media-tile-test" data-reveal>
                 <picture>
                   <source type="image/webp"
                     srcset="assets/optimized/goggles-bear-480.webp 480w, assets/optimized/goggles-bear-693.webp 693w"
@@ -203,15 +211,16 @@
                 </picture>
                 <figcaption>测试花絮</figcaption>
               </figure>
-              <figure class="media-tile" data-reveal>
+              <figure class="media-tile media-tile-app" data-reveal>
                 <picture>
                   <source type="image/webp"
-                    srcset="assets/optimized/goggles-prototype-480.webp 480w, assets/optimized/goggles-prototype-640.webp 640w"
-                    sizes="(max-width: 680px) 42vw, 33vw" />
-                  <img src="assets/goggles-prototype.jpg" alt="放在木桌上的护目镜原型，左侧镜腿装有 ESP32-CAM 摄像头模组和排线" width="640"
-                    height="480" loading="lazy" decoding="async" />
+                    srcset="assets/optimized/goggles-app-360.webp 360w, assets/optimized/goggles-app-592.webp 592w"
+                    sizes="(max-width: 680px) 48vw, 33vw" />
+                  <img src="assets/goggles-app.jpg"
+                    alt="ESP32-CAM 相机控制界面与实时采集画面，包含 LED 强度调节、拍摄控制和实时视频预览"
+                    width="592" height="1096" loading="lazy" decoding="async" />
                 </picture>
-                <figcaption>组装完成</figcaption>
+                <figcaption>实时采集 / APP 控制</figcaption>
               </figure>
               <figure class="media-tile media-tile-parts" data-reveal>
                 <picture>
