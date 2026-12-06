@@ -1185,4 +1185,8 @@
 
   bindEvents();
   renderTask();
+
+  if (state.source === "sample") {
+    window.setTimeout(openSourceDialog, 180);
+  }
 })();
