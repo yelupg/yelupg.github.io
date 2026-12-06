@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="叶路平的英语翻译练习台，支持文章拆句、主题练习与自定义句子。" />
+  <meta name="theme-color" content="#f5f5f7" />
+  <link rel="icon" type="image/png" href="../favicon.png" />
+  <link rel="stylesheet" href="../styles.css?v=apple-29" />
+  <link rel="stylesheet" href="practice.css?v=apple-29" />
+  <script src="app.js?v=apple-29" defer></script>
+  <title>翻译练习 | 叶路平</title>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar practice-topbar">
+    <a class="brand" href="../" aria-label="叶路平，返回个人主页">
+      <span class="brand-mark" aria-hidden="true">YL</span>
+      <span class="brand-led" aria-hidden="true"></span>
+      <span class="brand-name">叶路平</span>
+    </a>
+    <nav class="main-nav" aria-label="主要导航">
+      <a href="../">简历</a>
+      <a href="./" aria-current="page">翻译练习</a>
+    </nav>
+  </header>
+
+  <main class="practice-main" id="main" tabindex="-1">
+    <section class="practice-intro" aria-labelledby="practice-title">
+      <div>
+        <p class="practice-kicker">TRANSLATION PRACTICE / PERSONAL LAB</p>
+        <h1 id="practice-title">把想说的话，<br /><span>写成英语。</span></h1>
+        <p class="practice-lede">从一篇文章、一个主题，或自己的句子开始。先写，再对照。</p>
+      </div>
+
+      <div class="practice-stats" aria-label="练习统计">
+        <div>
+          <span>今日</span>
+          <strong id="todayCount">0</strong>
+          <small>句练习</small>
+        </div>
+        <div>
+          <span>本组</span>
+          <strong id="sessionDoneCount">0/4</strong>
+          <small>已完成</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="workbench" aria-labelledby="session-title">
+      <header class="workbench-head">
+        <div>
+          <p class="practice-kicker">WORKBENCH</p>
+          <h2 id="session-title">入门练习</h2>
+        </div>
+        <button class="practice-button practice-button-primary" id="openSourceDialog" type="button">
+          新建练习
+        </button>
+      </header>
+
+      <article class="practice-card" aria-labelledby="prompt-text">
+        <header class="task-head">
+          <div class="task-labels">
+            <span class="task-source" id="taskSource">入门练习</span>
+            <span class="task-level" id="taskLevel">基础</span>
+          </div>
+          <span class="task-counter" id="taskCounter">01 / 04</span>
+        </header>
+
+        <p class="prompt-label">把这句话写成英文</p>
+        <h2 class="prompt-text" id="prompt-text">我喜欢每天早上吃新鲜的苹果。</h2>
+
+        <div class="hint-area">
+          <button class="hint-button" id="hintButton" type="button" aria-expanded="false">
+            提示
+            <span aria-hidden="true">＋</span>
+          </button>
+          <p class="hint-copy" id="hintPanel" hidden></p>
+        </div>
+
+        <label class="answer-label" for="answerInput">你的英文</label>
+        <textarea class="answer-input" id="answerInput" rows="4" lang="en" spellcheck="true"
+          autocapitalize="sentences" autocomplete="off" placeholder="Write your sentence here."></textarea>
+        <div class="writing-meta">
+          <span id="wordCount">0 words</span>
+          <span id="draftState">自动保存</span>
+        </div>
+
+        <div class="answer-actions">
+          <button class="practice-button practice-button-primary" id="submitAnswer" type="button">提交并自检</button>
+          <button class="practice-button practice-button-quiet" id="nextTaskTop" type="button">下一句</button>
+        </div>
+
+        <section class="feedback" id="feedback" aria-live="polite" hidden>
+          <header class="feedback-head">
+            <h3>对照与自检</h3>
+            <span id="referenceStatus">参考表达</span>
+          </header>
+
+          <div class="answer-compare">
+            <div class="answer-column">
+              <span>你的表达</span>
+              <p id="userAnswerDisplay"></p>
+            </div>
+            <div class="answer-column" id="referenceColumn">
+              <span>参考表达</span>
+              <p id="referenceAnswer"></p>
+            </div>
+          </div>
+
+          <div class="self-check">
+            <label>
+              <input type="checkbox" data-check="meaning" />
+              意思完整，没有漏掉信息
+            </label>
+            <label>
+              <input type="checkbox" data-check="grammar" />
+              时态、单复数、冠词和介词已检查
+            </label>
+            <label>
+              <input type="checkbox" data-check="natural" />
+              表达自然，没有明显的中式英语
+            </label>
+          </div>
+        </section>
+
+        <footer class="task-nav">
+          <button class="task-nav-button" id="prevTask" type="button">上一句</button>
+          <div class="task-progress">
+            <span id="progressLabel">第 1 句，共 4 句</span>
+            <span class="progress-track" aria-hidden="true">
+              <i id="progressBar"></i>
+            </span>
+          </div>
+          <button class="task-nav-button" id="nextTask" type="button">下一句</button>
+        </footer>
+      </article>
+
+      <section class="session-panel" aria-labelledby="session-list-title">
+        <header class="session-panel-head">
+          <div>
+            <p class="practice-kicker">THIS SESSION</p>
+            <h2 id="session-list-title">本组句子</h2>
+          </div>
+          <button class="text-button" id="clearSession" type="button">清空记录</button>
+        </header>
+        <ol class="session-list" id="taskList"></ol>
+      </section>
+    </section>
+  </main>
+
+  <footer class="practice-footer">
+    <span>叶路平 · English Lab</span>
+    <span>练习记录保存在当前设备</span>
+  </footer>
+
+  <dialog class="source-dialog" id="sourceDialog" aria-labelledby="source-dialog-title">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <div>
+          <p class="practice-kicker">NEW SESSION</p>
+          <h2 id="source-dialog-title">新建练习</h2>
+        </div>
+        <button class="dialog-close" id="closeSourceDialog" type="button" aria-label="关闭">×</button>
+      </header>
+
+      <div class="mode-tabs" role="tablist" aria-label="出题方式">
+        <button class="mode-tab is-active" type="button" role="tab" aria-selected="true" data-mode="article">
+          文章
+        </button>
+        <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="topic">
+          主题
+        </button>
+        <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="custom">
+          自己出题
+        </button>
+      </div>
+
+      <form class="source-form" id="sourceForm">
+        <section class="mode-panel" data-panel="article">
+          <label class="field-label" for="articleText">粘贴中文文章</label>
+          <textarea class="source-textarea" id="articleText" rows="7"
+            placeholder="粘贴一段中文，系统会按句子拆成练习。"></textarea>
+          <div class="source-tools">
+            <label class="file-pick">
+              选择 TXT / MD
+              <input id="articleFile" type="file" accept=".txt,.md,text/plain,text/markdown" />
+            </label>
+            <span id="fileName">未选择文件</span>
+          </div>
+          <button class="practice-button practice-button-primary" id="buildArticle" type="button">
+            生成练习
+          </button>
+        </section>
+
+        <section class="mode-panel" data-panel="topic" hidden>
+          <fieldset class="choice-group">
+            <legend>主题</legend>
+            <div class="choice-grid">
+              <label class="choice">
+                <input type="radio" name="topic" value="campus" checked />
+                <span>校园日常</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="topic" value="tech" />
+                <span>科技与设备</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="topic" value="society" />
+                <span>社会观察</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="topic" value="self" />
+                <span>自我表达</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="choice-group">
+            <legend>难度</legend>
+            <div class="segmented">
+              <label>
+                <input type="radio" name="level" value="basic" checked />
+                <span>基础</span>
+              </label>
+              <label>
+                <input type="radio" name="level" value="advanced" />
+                <span>进阶</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <button class="practice-button practice-button-primary" id="buildTopic" type="button">
+            生成一组
+          </button>
+        </section>
+
+        <section class="mode-panel" data-panel="custom" hidden>
+          <label class="field-label" for="customText">一行一句</label>
+          <textarea class="source-textarea" id="customText" rows="7"
+            placeholder="我喜欢把复杂的问题拆成几个步骤。&#10;这个项目让我学到了很多。&#10;如需参考答案，可写成：中文 || English"></textarea>
+          <p class="field-note">最多录入 20 句。没有英文参考答案时，提交后进入自检模式。</p>
+          <button class="practice-button practice-button-primary" id="buildCustom" type="button">
+            生成练习
+          </button>
+        </section>
+
+        <p class="form-status" id="formStatus" role="status"></p>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+
+</html>

@@ -1,0 +1,861 @@
+(() => {
+  "use strict";
+
+  document.documentElement.classList.add("js");
+  document.documentElement.classList.remove("no-js");
+
+  const STORAGE_KEY = "yelupg.translation-lab.v1";
+  const MAX_TASKS = 20;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const sourceLabels = {
+    sample: "入门练习",
+    article: "文章拆句",
+    topic: "主题练习",
+    custom: "自选题"
+  };
+
+  const topicLabels = {
+    campus: "校园日常",
+    tech: "科技与设备",
+    society: "社会观察",
+    self: "自我表达"
+  };
+
+  const sampleTasks = [
+    {
+      id: "sample-apples",
+      prompt: "我喜欢每天早上吃新鲜的苹果。",
+      reference: "I like to eat fresh apples every morning.",
+      hints: ["like to ...", "every morning"],
+      level: "basic",
+      source: "sample"
+    },
+    {
+      id: "sample-camera",
+      prompt: "他花了一个下午才找到摄像头连接失败的原因。",
+      reference:
+        "It took him an afternoon to find out why the camera connection failed.",
+      hints: ["It took him ... to ...", "connection"],
+      level: "basic",
+      source: "sample"
+    },
+    {
+      id: "sample-stable",
+      prompt:
+        "真正的困难不是让设备运行起来，而是让它在不同环境中保持稳定。",
+      reference:
+        "The real challenge is not getting the device to work, but keeping it stable in different environments.",
+      hints: ["not ..., but ...", "keep it stable"],
+      level: "advanced",
+      source: "sample"
+    },
+    {
+      id: "sample-river",
+      prompt:
+        "如果明天天气好，我们打算去河边散步，顺便测试新做的设备。",
+      reference:
+        "If the weather is good tomorrow, we plan to take a walk by the river and test the new device.",
+      hints: ["If ...", "take a walk"],
+      level: "advanced",
+      source: "sample"
+    }
+  ];
+
+  const topicBank = {
+    campus: [
+      {
+        prompt: "我每天早上七点半去图书馆，因为那时候人比较少。",
+        reference:
+          "I go to the library at 7:30 every morning because there are fewer people then.",
+        hints: ["at 7:30", "fewer people"],
+        level: "basic"
+      },
+      {
+        prompt: "这周我准备把报告写完，然后周末去爬山。",
+        reference:
+          "I plan to finish the report this week and go hiking this weekend.",
+        hints: ["plan to", "go hiking"],
+        level: "basic"
+      },
+      {
+        prompt: "老师建议我们交作业前先请同学检查一遍。",
+        reference:
+          "The teacher suggested that we ask a classmate to check our work before handing it in.",
+        hints: ["suggested that", "before handing it in"],
+        level: "basic"
+      },
+      {
+        prompt:
+          "我以前不太敢在课堂上发言，现在正在练习更清楚地表达自己的观点。",
+        reference:
+          "I used to be afraid to speak in class, but now I am practicing expressing my views more clearly.",
+        hints: ["used to", "be afraid to"],
+        level: "advanced"
+      },
+      {
+        prompt:
+          "如果我们只记住答案而不理解原因，下次遇到类似问题时还是会犯错。",
+        reference:
+          "If we only memorize answers without understanding the reasons, we will still make mistakes when we face similar problems next time.",
+        hints: ["without understanding", "similar problems"],
+        level: "advanced"
+      },
+      {
+        prompt:
+          "这次小组作业让我意识到，提前分工比最后临时赶工有效得多。",
+        reference:
+          "This group project made me realize that dividing the work in advance is much more effective than rushing at the last minute.",
+        hints: ["made me realize", "in advance"],
+        level: "advanced"
+      }
+    ],
+    tech: [
+      {
+        prompt: "这个小设备可以记录温度，并把数据发送到手机上。",
+        reference:
+          "This small device can record temperature and send the data to a phone.",
+        hints: ["record temperature", "send ... to ..."],
+        level: "basic"
+      },
+      {
+        prompt: "当网络断开时，系统会自动保存数据，等连接恢复后再上传。",
+        reference:
+          "When the network is disconnected, the system saves the data automatically and uploads it after the connection returns.",
+        hints: ["When ...", "after the connection returns"],
+        level: "basic"
+      },
+      {
+        prompt: "我们花了一个下午才找到问题，原来只是一根线接错了。",
+        reference:
+          "It took us an afternoon to find the problem, and it turned out that one wire was connected incorrectly.",
+        hints: ["It took us ... to ...", "turned out"],
+        level: "basic"
+      },
+      {
+        prompt:
+          "真正困难的并不是让设备运行起来，而是让它在不同环境中都保持稳定。",
+        reference:
+          "The real challenge is not getting the device to work, but keeping it stable in different environments.",
+        hints: ["not ..., but ...", "keep it stable"],
+        level: "advanced"
+      },
+      {
+        prompt:
+          "在把一个想法做成原型之前，我们往往低估了细节所花费的时间。",
+        reference:
+          "Before turning an idea into a prototype, we often underestimate how much time the details will take.",
+        hints: ["Before turning ...", "underestimate"],
+        level: "advanced"
+      },
+      {
+        prompt:
+          "如果系统只在理想条件下工作，那么它离真正可用还有很长的距离。",
+        reference:
+          "If a system only works under ideal conditions, it is still a long way from being truly usable.",
+        hints: ["ideal conditions", "a long way from"],
+        level: "advanced"
+      }
+    ],
+    society: [
+      {
+        prompt: "越来越多的人开始用手机支付，很少再带现金出门。",
+        reference:
+          "More and more people are starting to pay with their phones and rarely carry cash anymore.",
+        hints: ["more and more", "rarely"],
+        level: "basic"
+      },
+      {
+        prompt: "有些人喜欢快速获得答案，但我更愿意先花时间理解问题。",
+        reference:
+          "Some people like to get answers quickly, but I prefer to spend time understanding the problem first.",
+        hints: ["prefer to", "understanding the problem"],
+        level: "basic"
+      },
+      {
+        prompt: "技术让生活更方便，同时也让我们需要重新思考隐私和安全。",
+        reference:
+          "Technology makes life more convenient, but it also makes us rethink privacy and security.",
+        hints: ["makes life more convenient", "rethink"],
+        level: "basic"
+      },
+      {
+        prompt:
+          "一个工具是否有价值，不只取决于它有多先进，还取决于人们能不能真正使用它。",
+        reference:
+          "Whether a tool is valuable depends not only on how advanced it is, but also on whether people can actually use it.",
+        hints: ["whether ...", "not only ... but also ..."],
+        level: "advanced"
+      },
+      {
+        prompt:
+          "当我们习惯依赖推荐算法时，可能会慢慢失去主动选择的能力。",
+        reference:
+          "When we get used to relying on recommendation algorithms, we may gradually lose the ability to make choices actively.",
+        hints: ["get used to", "lose the ability to"],
+        level: "advanced"
+      },
+      {
+        prompt:
+          "面对新的技术，我们既不应该盲目拒绝，也不应该在没有理解风险之前就接受它。",
+        reference:
+          "When facing new technology, we should neither reject it blindly nor accept it before understanding the risks.",
+        hints: ["neither ... nor ...", "before understanding"],
+        level: "advanced"
+      }
+    ],
+    self: [
+      {
+        prompt: "我喜欢把复杂的问题拆成几个小步骤，然后一个一个解决。",
+        reference:
+          "I like to break complex problems into small steps and solve them one by one.",
+        hints: ["break ... into ...", "one by one"],
+        level: "basic"
+      },
+      {
+        prompt: "这个项目并不完美，但它让我学到了很多课堂上学不到的东西。",
+        reference:
+          "This project is not perfect, but it taught me many things I could not learn in class.",
+        hints: ["not perfect", "learn in class"],
+        level: "basic"
+      },
+      {
+        prompt: "比起看起来很厉害，我更在意一件事能不能真正做出来。",
+        reference:
+          "Rather than looking impressive, I care more about whether something can actually be built.",
+        hints: ["Rather than", "whether something can"],
+        level: "basic"
+      },
+      {
+        prompt:
+          "我希望以后能做出既实用又有温度的产品，让技术真正帮助到别人。",
+        reference:
+          "I hope to create products that are both useful and thoughtful, so that technology can truly help others.",
+        hints: ["both ... and ...", "so that"],
+        level: "advanced"
+      },
+      {
+        prompt:
+          "我不喜欢为了显得努力而忙碌，我更希望把时间花在真正重要的事情上。",
+        reference:
+          "I don't like being busy just to look hardworking; I would rather spend my time on things that truly matter.",
+        hints: ["I would rather", "truly matter"],
+        level: "advanced"
+      },
+      {
+        prompt:
+          "成长并不意味着不再犯错，而是能更快地发现错误，并且知道怎样继续往前走。",
+        reference:
+          "Growth does not mean never making mistakes; it means recognizing them sooner and knowing how to keep moving forward.",
+        hints: ["does not mean", "keep moving forward"],
+        level: "advanced"
+      }
+    ]
+  };
+
+  const elements = {
+    todayCount: document.querySelector("#todayCount"),
+    sessionDoneCount: document.querySelector("#sessionDoneCount"),
+    sessionTitle: document.querySelector("#session-title"),
+    taskSource: document.querySelector("#taskSource"),
+    taskLevel: document.querySelector("#taskLevel"),
+    taskCounter: document.querySelector("#taskCounter"),
+    promptText: document.querySelector("#prompt-text"),
+    hintButton: document.querySelector("#hintButton"),
+    hintPanel: document.querySelector("#hintPanel"),
+    answerInput: document.querySelector("#answerInput"),
+    wordCount: document.querySelector("#wordCount"),
+    draftState: document.querySelector("#draftState"),
+    submitAnswer: document.querySelector("#submitAnswer"),
+    nextTaskTop: document.querySelector("#nextTaskTop"),
+    feedback: document.querySelector("#feedback"),
+    referenceStatus: document.querySelector("#referenceStatus"),
+    userAnswerDisplay: document.querySelector("#userAnswerDisplay"),
+    referenceAnswer: document.querySelector("#referenceAnswer"),
+    prevTask: document.querySelector("#prevTask"),
+    nextTask: document.querySelector("#nextTask"),
+    progressLabel: document.querySelector("#progressLabel"),
+    progressBar: document.querySelector("#progressBar"),
+    taskList: document.querySelector("#taskList"),
+    clearSession: document.querySelector("#clearSession"),
+    openSourceDialog: document.querySelector("#openSourceDialog"),
+    sourceDialog: document.querySelector("#sourceDialog"),
+    closeSourceDialog: document.querySelector("#closeSourceDialog"),
+    sourceForm: document.querySelector("#sourceForm"),
+    modeTabs: Array.from(document.querySelectorAll(".mode-tab")),
+    modePanels: Array.from(document.querySelectorAll(".mode-panel")),
+    articleText: document.querySelector("#articleText"),
+    articleFile: document.querySelector("#articleFile"),
+    fileName: document.querySelector("#fileName"),
+    buildArticle: document.querySelector("#buildArticle"),
+    buildTopic: document.querySelector("#buildTopic"),
+    buildCustom: document.querySelector("#buildCustom"),
+    customText: document.querySelector("#customText"),
+    formStatus: document.querySelector("#formStatus"),
+    toast: document.querySelector("#toast")
+  };
+
+  let toastTimer = 0;
+  let draftTimer = 0;
+  let state = loadState();
+
+  function createInitialState() {
+    return {
+      tasks: sampleTasks.map((task) => ({ ...task })),
+      activeIndex: 0,
+      drafts: {},
+      submissions: {},
+      checks: {},
+      history: [],
+      sessionTitle: "入门练习",
+      source: "sample",
+      updatedAt: Date.now()
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createInitialState();
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed.tasks) || !parsed.tasks.length) {
+        return createInitialState();
+      }
+
+      return {
+        tasks: parsed.tasks.filter(
+          (task) => task && typeof task.prompt === "string" && task.prompt.trim()
+        ),
+        activeIndex: Number.isInteger(parsed.activeIndex)
+          ? Math.max(0, Math.min(parsed.activeIndex, parsed.tasks.length - 1))
+          : 0,
+        drafts: parsed.drafts && typeof parsed.drafts === "object" ? parsed.drafts : {},
+        submissions:
+          parsed.submissions && typeof parsed.submissions === "object"
+            ? parsed.submissions
+            : {},
+        checks: parsed.checks && typeof parsed.checks === "object" ? parsed.checks : {},
+        history: Array.isArray(parsed.history) ? parsed.history : [],
+        sessionTitle: parsed.sessionTitle || "练习",
+        source: parsed.source || "sample",
+        updatedAt: parsed.updatedAt || Date.now()
+      };
+    } catch {
+      return createInitialState();
+    }
+  }
+
+  function saveState() {
+    state.updatedAt = Date.now();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      showToast("浏览器没有保存空间，本次记录可能丢失");
+    }
+  }
+
+  function currentTask() {
+    return state.tasks[state.activeIndex];
+  }
+
+  function formatNumber(number) {
+    return String(number).padStart(2, "0");
+  }
+
+  function countEnglishWords(value) {
+    const matches = value.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g);
+    return matches ? matches.length : 0;
+  }
+
+  function isToday(timestamp) {
+    if (!timestamp) return false;
+    const date = new Date(timestamp);
+    const today = new Date();
+    return (
+      date.getFullYear() === today.getFullYear() &&
+      date.getMonth() === today.getMonth() &&
+      date.getDate() === today.getDate()
+    );
+  }
+
+  function getCompletedCount() {
+    return state.tasks.filter((task) => Boolean(state.submissions[task.id])).length;
+  }
+
+  function renderStats() {
+    const todayCount = state.history.filter((item) => isToday(item.submittedAt)).length;
+    const completed = getCompletedCount();
+
+    elements.todayCount.textContent = String(todayCount);
+    elements.sessionDoneCount.textContent = `${completed}/${state.tasks.length}`;
+  }
+
+  function renderSessionList() {
+    const fragment = document.createDocumentFragment();
+
+    state.tasks.forEach((task, index) => {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      const indexEl = document.createElement("span");
+      const copyEl = document.createElement("span");
+      const stateEl = document.createElement("span");
+      const isDone = Boolean(state.submissions[task.id]);
+
+      button.type = "button";
+      button.className = "session-item";
+      if (index === state.activeIndex) button.classList.add("is-active");
+      button.dataset.index = String(index);
+      button.setAttribute(
+        "aria-label",
+        `第 ${index + 1} 句，${task.prompt}${isDone ? "，已完成" : ""}`
+      );
+
+      indexEl.className = "session-index";
+      indexEl.textContent = formatNumber(index + 1);
+      copyEl.className = "session-copy";
+      copyEl.textContent = task.prompt;
+      stateEl.className = `session-state${isDone ? " is-done" : ""}`;
+      stateEl.textContent = isDone ? "已写" : "未写";
+
+      button.append(indexEl, copyEl, stateEl);
+      item.append(button);
+      fragment.append(item);
+    });
+
+    elements.taskList.replaceChildren(fragment);
+  }
+
+  function renderFeedback() {
+    const task = currentTask();
+    if (!task) {
+      elements.feedback.hidden = true;
+      return;
+    }
+
+    const submission = state.submissions[task.id];
+    if (!submission) {
+      elements.feedback.hidden = true;
+      return;
+    }
+
+    elements.feedback.hidden = false;
+    elements.userAnswerDisplay.textContent = submission.text;
+    elements.userAnswerDisplay.classList.toggle("is-empty", !submission.text);
+
+    if (task.reference) {
+      elements.referenceStatus.textContent = "参考表达";
+      elements.referenceAnswer.textContent = task.reference;
+      elements.referenceAnswer.classList.remove("is-empty");
+    } else {
+      elements.referenceStatus.textContent = "自检模式";
+      elements.referenceAnswer.textContent = "这组句子没有参考译文。";
+      elements.referenceAnswer.classList.add("is-empty");
+    }
+
+    const checks = state.checks[task.id] || {};
+    document.querySelectorAll("[data-check]").forEach((input) => {
+      input.checked = Boolean(checks[input.dataset.check]);
+    });
+  }
+
+  function renderHint() {
+    const task = currentTask();
+    const hints = task && Array.isArray(task.hints) ? task.hints : [];
+    elements.hintButton.hidden = hints.length === 0;
+    elements.hintButton.setAttribute("aria-expanded", "false");
+    elements.hintButton.querySelector("span").textContent = "＋";
+    elements.hintPanel.hidden = true;
+    elements.hintPanel.textContent = hints.join(" · ");
+  }
+
+  function renderTask() {
+    const task = currentTask();
+    if (!task) return;
+
+    elements.sessionTitle.textContent = state.sessionTitle;
+    elements.taskSource.textContent = sourceLabels[task.source] || "练习";
+    elements.taskLevel.textContent = task.level === "advanced" ? "进阶" : "基础";
+    elements.taskCounter.textContent = `${formatNumber(state.activeIndex + 1)} / ${formatNumber(state.tasks.length)}`;
+    elements.promptText.textContent = task.prompt;
+    elements.answerInput.value = state.drafts[task.id] || "";
+    elements.wordCount.textContent = `${countEnglishWords(elements.answerInput.value)} words`;
+    elements.draftState.textContent = state.drafts[task.id] ? "已自动保存" : "自动保存";
+
+    elements.prevTask.disabled = state.activeIndex === 0;
+    elements.nextTask.disabled = state.activeIndex === state.tasks.length - 1;
+    elements.nextTaskTop.disabled = state.activeIndex === state.tasks.length - 1;
+
+    const completed = getCompletedCount();
+    const progress = state.tasks.length ? (completed / state.tasks.length) * 100 : 0;
+    elements.progressLabel.textContent = `第 ${state.activeIndex + 1} 句，共 ${state.tasks.length} 句`;
+    elements.progressBar.style.width = `${progress}%`;
+
+    renderHint();
+    renderFeedback();
+    renderStats();
+    renderSessionList();
+  }
+
+  function goToTask(index) {
+    if (index < 0 || index >= state.tasks.length) return;
+    state.activeIndex = index;
+    saveState();
+    renderTask();
+    elements.answerInput.focus({ preventScroll: true });
+    document.querySelector(".practice-card").scrollIntoView({
+      behavior: reducedMotion.matches ? "auto" : "smooth",
+      block: "start"
+    });
+  }
+
+  function hideFeedback() {
+    elements.feedback.hidden = true;
+  }
+
+  function saveDraftSoon() {
+    const task = currentTask();
+    if (!task) return;
+    const taskId = task.id;
+    const value = elements.answerInput.value;
+
+    window.clearTimeout(draftTimer);
+    elements.draftState.textContent = "保存中";
+    draftTimer = window.setTimeout(() => {
+      state.drafts[taskId] = value;
+      saveState();
+      elements.draftState.textContent = "已自动保存";
+      window.setTimeout(() => {
+        elements.draftState.textContent = "自动保存";
+      }, 1200);
+    }, 260);
+  }
+
+  function submitCurrentAnswer() {
+    const task = currentTask();
+    const text = elements.answerInput.value.trim();
+    if (!task) return;
+    if (!text) {
+      showToast("先写一句英文再提交");
+      elements.answerInput.focus();
+      return;
+    }
+
+    const previous = state.submissions[task.id];
+    const changed = !previous || previous.text !== text;
+    state.drafts[task.id] = text;
+    state.submissions[task.id] = {
+      text,
+      submittedAt: Date.now()
+    };
+    state.history = state.history.filter((item) => item.taskId !== task.id);
+    state.history.push({
+      taskId: task.id,
+      prompt: task.prompt,
+      sessionTitle: state.sessionTitle,
+      source: task.source,
+      submittedAt: state.submissions[task.id].submittedAt
+    });
+    if (changed) state.checks[task.id] = {};
+
+    window.clearTimeout(draftTimer);
+    elements.draftState.textContent = "已自动保存";
+    saveState();
+    renderFeedback();
+    renderStats();
+    renderSessionList();
+    showToast("已保存这次练习");
+  }
+
+  function showToast(message) {
+    window.clearTimeout(toastTimer);
+    elements.toast.textContent = message;
+    elements.toast.classList.add("is-visible");
+    toastTimer = window.setTimeout(() => {
+      elements.toast.classList.remove("is-visible");
+    }, 2200);
+  }
+
+  function setFormStatus(message) {
+    elements.formStatus.textContent = message;
+  }
+
+  function openSourceDialog() {
+    setFormStatus("");
+    if (typeof elements.sourceDialog.showModal === "function") {
+      elements.sourceDialog.showModal();
+    } else {
+      elements.sourceDialog.setAttribute("open", "");
+    }
+    window.setTimeout(() => elements.articleText.focus(), 40);
+  }
+
+  function closeSourceDialog() {
+    if (elements.sourceDialog.open) elements.sourceDialog.close();
+    else elements.sourceDialog.removeAttribute("open");
+  }
+
+  function switchMode(mode) {
+    elements.modeTabs.forEach((tab) => {
+      const isActive = tab.dataset.mode === mode;
+      tab.classList.toggle("is-active", isActive);
+      tab.setAttribute("aria-selected", String(isActive));
+    });
+    elements.modePanels.forEach((panel) => {
+      panel.hidden = panel.dataset.panel !== mode;
+    });
+    setFormStatus("");
+  }
+
+  function createTaskId(source, prompt, index) {
+    let hash = 0;
+    for (let i = 0; i < prompt.length; i += 1) {
+      hash = (hash * 31 + prompt.charCodeAt(i)) >>> 0;
+    }
+    return `${source}-${hash.toString(36)}-${index}`;
+  }
+
+  function normalizePrompt(value) {
+    return value
+      .trim()
+      .replace(/^\s*(?:[-*•]|\d+[.)、])\s*/, "")
+      .replace(/\s+/g, " ");
+  }
+
+  function hasChinese(value) {
+    return /[\u3400-\u9fff]/.test(value);
+  }
+
+  function splitChineseArticle(text) {
+    const pieces = [];
+    text
+      .replace(/\r/g, "")
+      .split(/\n+/)
+      .forEach((line) => {
+        const matches = line.match(/[^。！？!?；;]+[。！？!?；;]?/g);
+        if (matches) pieces.push(...matches);
+      });
+
+    return pieces
+      .map(normalizePrompt)
+      .filter((prompt) => hasChinese(prompt) && prompt.length >= 4)
+      .slice(0, MAX_TASKS);
+  }
+
+  function shuffle(items) {
+    const copy = items.slice();
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function buildTopicTasks(topic, level) {
+    const bank = topicBank[topic] || topicBank.campus;
+    const preferred = shuffle(bank.filter((task) => task.level === level));
+    const secondary = shuffle(bank.filter((task) => task.level !== level));
+    const selected = [...preferred, ...secondary].slice(0, 4);
+
+    return selected.map((task, index) => ({
+      ...task,
+      id: createTaskId("topic", `${topic}-${task.prompt}`, index),
+      source: "topic"
+    }));
+  }
+
+  function setSession(tasks, title, source) {
+    if (!tasks.length) {
+      setFormStatus("没有找到可以练习的句子");
+      return;
+    }
+
+    state = {
+      tasks,
+      activeIndex: 0,
+      drafts: {},
+      submissions: {},
+      checks: {},
+      history: state.history,
+      sessionTitle: title,
+      source,
+      updatedAt: Date.now()
+    };
+    saveState();
+    closeSourceDialog();
+    renderTask();
+    showToast(`已生成 ${tasks.length} 句练习`);
+    document.querySelector(".practice-card").scrollIntoView({
+      behavior: reducedMotion.matches ? "auto" : "smooth",
+      block: "start"
+    });
+  }
+
+  function buildArticleSession() {
+    const prompts = splitChineseArticle(elements.articleText.value);
+    if (!prompts.length) {
+      setFormStatus("请先粘贴包含中文句子的文章");
+      return;
+    }
+
+    const tasks = prompts.map((prompt, index) => ({
+      id: createTaskId("article", prompt, index),
+      prompt,
+      reference: "",
+      hints: [],
+      level: prompt.length > 38 ? "advanced" : "basic",
+      source: "article"
+    }));
+
+    setSession(tasks, `文章拆句 · ${tasks.length} 句`, "article");
+  }
+
+  function buildCustomSession() {
+    const lines = elements.customText.value
+      .replace(/\r/g, "")
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .slice(0, MAX_TASKS);
+
+    if (!lines.length) {
+      setFormStatus("请至少录入一句中文");
+      return;
+    }
+
+    const tasks = lines.map((line, index) => {
+      const [promptPart, ...referenceParts] = line.split("||");
+      const prompt = normalizePrompt(promptPart);
+      const reference = referenceParts.join("||").trim();
+      return {
+        id: createTaskId("custom", prompt, index),
+        prompt,
+        reference,
+        hints: [],
+        level: prompt.length > 38 ? "advanced" : "basic",
+        source: "custom"
+      };
+    }).filter((task) => task.prompt);
+
+    if (!tasks.length) {
+      setFormStatus("请至少录入一句中文");
+      return;
+    }
+
+    setSession(tasks, `自选题 · ${tasks.length} 句`, "custom");
+  }
+
+  function buildTopicSession() {
+    const topic =
+      document.querySelector('input[name="topic"]:checked')?.value || "campus";
+    const level =
+      document.querySelector('input[name="level"]:checked')?.value || "basic";
+    const tasks = buildTopicTasks(topic, level);
+    const levelLabel = level === "advanced" ? "进阶" : "基础";
+    setSession(tasks, `${topicLabels[topic]} · ${levelLabel}`, "topic");
+  }
+
+  function readArticleFile(file) {
+    if (!file) {
+      elements.fileName.textContent = "未选择文件";
+      return;
+    }
+    if (file.size > 1024 * 1024) {
+      setFormStatus("文件请控制在 1 MB 以内");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.addEventListener("load", () => {
+      elements.articleText.value = String(reader.result || "");
+      elements.fileName.textContent = file.name;
+      setFormStatus("");
+    });
+    reader.addEventListener("error", () => {
+      setFormStatus("文件读取失败");
+    });
+    reader.readAsText(file);
+  }
+
+  function handleCheckChange(event) {
+    const input = event.target.closest("[data-check]");
+    const task = currentTask();
+    if (!input || !task || !state.submissions[task.id]) return;
+    state.checks[task.id] = state.checks[task.id] || {};
+    state.checks[task.id][input.dataset.check] = input.checked;
+    saveState();
+  }
+
+  function clearCurrentSession() {
+    const confirmed = window.confirm("清空本组的作答和草稿？句子列表会保留。");
+    if (!confirmed) return;
+
+    state.drafts = {};
+    state.submissions = {};
+    state.checks = {};
+    const currentIds = new Set(state.tasks.map((task) => task.id));
+    state.history = state.history.filter((item) => !currentIds.has(item.taskId));
+    state.activeIndex = 0;
+    saveState();
+    renderTask();
+    showToast("本组记录已清空");
+  }
+
+  function bindEvents() {
+    elements.openSourceDialog.addEventListener("click", openSourceDialog);
+    elements.closeSourceDialog.addEventListener("click", closeSourceDialog);
+    elements.sourceForm.addEventListener("submit", (event) => event.preventDefault());
+
+    elements.sourceDialog.addEventListener("click", (event) => {
+      if (event.target === elements.sourceDialog) closeSourceDialog();
+    });
+
+    elements.modeTabs.forEach((tab) => {
+      tab.addEventListener("click", () => switchMode(tab.dataset.mode));
+    });
+
+    elements.articleFile.addEventListener("change", () => {
+      readArticleFile(elements.articleFile.files[0]);
+    });
+
+    elements.buildArticle.addEventListener("click", buildArticleSession);
+    elements.buildTopic.addEventListener("click", buildTopicSession);
+    elements.buildCustom.addEventListener("click", buildCustomSession);
+
+    elements.answerInput.addEventListener("input", () => {
+      elements.wordCount.textContent = `${countEnglishWords(elements.answerInput.value)} words`;
+      hideFeedback();
+      saveDraftSoon();
+    });
+
+    elements.answerInput.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        submitCurrentAnswer();
+      }
+    });
+
+    elements.submitAnswer.addEventListener("click", submitCurrentAnswer);
+    elements.prevTask.addEventListener("click", () => goToTask(state.activeIndex - 1));
+    elements.nextTask.addEventListener("click", () => goToTask(state.activeIndex + 1));
+    elements.nextTaskTop.addEventListener("click", () => goToTask(state.activeIndex + 1));
+
+    elements.hintButton.addEventListener("click", () => {
+      const expanded = elements.hintButton.getAttribute("aria-expanded") === "true";
+      elements.hintButton.setAttribute("aria-expanded", String(!expanded));
+      elements.hintButton.querySelector("span").textContent = expanded ? "＋" : "×";
+      elements.hintPanel.hidden = expanded;
+    });
+
+    elements.taskList.addEventListener("click", (event) => {
+      const button = event.target.closest(".session-item");
+      if (!button) return;
+      goToTask(Number(button.dataset.index));
+    });
+
+    elements.feedback.addEventListener("change", handleCheckChange);
+    elements.clearSession.addEventListener("click", clearCurrentSession);
+  }
+
+  bindEvents();
+  renderTask();
+})();
