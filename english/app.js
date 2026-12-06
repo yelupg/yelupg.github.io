@@ -17,8 +17,7 @@
   const sourceLabels = {
     sample: "入门练习",
     article: "文章拆句",
-    topic: "主题练习",
-    custom: "自选题"
+    topic: "主题练习"
   };
 
   const topicLabels = {
@@ -309,8 +308,6 @@
     buildArticle: document.querySelector("#buildArticle"),
     buildTopic: document.querySelector("#buildTopic"),
     topicInput: document.querySelector("#topicInput"),
-    buildCustom: document.querySelector("#buildCustom"),
-    customText: document.querySelector("#customText"),
     formStatus: document.querySelector("#formStatus"),
     historyList: document.querySelector("#historyList"),
     historyCount: document.querySelector("#historyCount"),
@@ -1011,41 +1008,6 @@
     setSession(tasks, `文章拆句 · ${tasks.length} 句`, "article");
   }
 
-  function buildCustomSession() {
-    const lines = elements.customText.value
-      .replace(/\r/g, "")
-      .split(/\n+/)
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .slice(0, MAX_TASKS);
-
-    if (!lines.length) {
-      setFormStatus("请至少录入一句中文");
-      return;
-    }
-
-    const tasks = lines.map((line, index) => {
-      const [promptPart, ...referenceParts] = line.split("||");
-      const prompt = normalizePrompt(promptPart);
-      const reference = referenceParts.join("||").trim();
-      return {
-        id: createTaskId("custom", prompt, index),
-        prompt,
-        reference,
-        hints: [],
-        level: prompt.length > 38 ? "advanced" : "basic",
-        source: "custom"
-      };
-    }).filter((task) => task.prompt);
-
-    if (!tasks.length) {
-      setFormStatus("请至少录入一句中文");
-      return;
-    }
-
-    setSession(tasks, `自选题 · ${tasks.length} 句`, "custom");
-  }
-
   async function buildTopicSession() {
     const topic = elements.topicInput.value.trim();
     const level =
@@ -1154,8 +1116,6 @@
       setFormStatus("");
       elements.topicInput.focus();
     });
-    elements.buildCustom.addEventListener("click", buildCustomSession);
-
     elements.answerInput.addEventListener("input", () => {
       elements.wordCount.textContent = `${countEnglishWords(elements.answerInput.value)} words`;
       hideFeedback();
