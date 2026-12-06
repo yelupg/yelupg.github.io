@@ -781,6 +781,38 @@ button {
   background: var(--lab-soft);
 }
 
+.source-options {
+  display: flex;
+  margin-top: 14px;
+  padding: 10px 12px;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--lab-line);
+  border-radius: 12px;
+  color: var(--lab-muted);
+  font-size: 0.72rem;
+}
+
+.source-options label {
+  color: var(--lab-ink);
+  font-weight: 600;
+}
+
+.source-options select {
+  min-height: 32px;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--lab-line);
+  border-radius: 8px;
+  color: var(--lab-ink);
+  background: #fff;
+  font: inherit;
+}
+
+.source-options span {
+  margin-left: auto;
+  font-size: 0.66rem;
+}
+
 .mode-tab {
   min-height: 38px;
   border-radius: 9px;
@@ -1105,6 +1137,15 @@ button {
 
   .dialog-head h2 {
     font-size: 1.45rem;
+  }
+
+  .source-options {
+    flex-wrap: wrap;
+  }
+
+  .source-options span {
+    width: 100%;
+    margin-left: 0;
   }
 
   .choice span,

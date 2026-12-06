@@ -4,14 +4,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="译练室，叶路平的个性化翻译训练器，支持文章拆句、主题练习与自定义句子。" />
+  <meta name="description" content="译练室，叶路平的个性化翻译训练器，支持中英文文章导入、主题练习与自定义句子。" />
   <meta name="theme-color" content="#eef0f2" />
   <meta name="translation-lab-api"
     content="https://yelupg-tion-lab-vbfrfegkmi.cn-hangzhou.fcapp.run" />
   <link rel="icon" type="image/png" href="../favicon.png" />
-  <link rel="stylesheet" href="../styles.css?v=apple-39" />
-  <link rel="stylesheet" href="practice.css?v=apple-39" />
-  <script src="app.js?v=apple-39" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=apple-41" />
+  <link rel="stylesheet" href="practice.css?v=apple-41" />
+  <script src="app.js?v=apple-41" defer></script>
   <title>译练室 | 叶路平</title>
 </head>
 
@@ -210,11 +210,24 @@
         </button>
       </div>
 
+      <div class="source-options">
+        <label for="taskCount">生成句数</label>
+        <select id="taskCount">
+          <option value="3">3 句</option>
+          <option value="5" selected>5 句</option>
+          <option value="8">8 句</option>
+          <option value="10">10 句</option>
+          <option value="15">15 句</option>
+          <option value="20">20 句</option>
+        </select>
+        <span>自己出题按录入行数生成</span>
+      </div>
+
       <form class="source-form" id="sourceForm">
         <section class="mode-panel" data-panel="article">
-          <label class="field-label" for="articleText">粘贴中文文章</label>
+          <label class="field-label" for="articleText">粘贴中文或英文内容</label>
           <textarea class="source-textarea" id="articleText" rows="7"
-            placeholder="粘贴一段中文，系统会按句子拆成练习。"></textarea>
+            placeholder="粘贴中文或英文内容。中文保留原句，英文会生成对应的中文题干和英文参考。"></textarea>
           <div class="source-tools">
             <label class="file-pick">
               选择 TXT / MD

@@ -302,6 +302,7 @@
     sourceForm: document.querySelector("#sourceForm"),
     modeTabs: Array.from(document.querySelectorAll(".mode-tab")),
     modePanels: Array.from(document.querySelectorAll(".mode-panel")),
+    taskCount: document.querySelector("#taskCount"),
     articleText: document.querySelector("#articleText"),
     articleFile: document.querySelector("#articleFile"),
     fileName: document.querySelector("#fileName"),
@@ -855,6 +856,11 @@
     elements.formStatus.textContent = message;
   }
 
+  function selectedTaskCount() {
+    const value = Number(elements.taskCount.value);
+    return Math.max(1, Math.min(20, Number.isFinite(value) ? value : 5));
+  }
+
   function openSourceDialog() {
     setFormStatus("");
     if (typeof elements.sourceDialog.showModal === "function") {
@@ -969,19 +975,20 @@
 
   async function buildArticleSession() {
     const article = elements.articleText.value.trim();
+    const count = selectedTaskCount();
     if (!article) {
-      setFormStatus("请先粘贴包含中文句子的文章");
+      setFormStatus("请先粘贴中文或英文内容");
       return;
     }
 
     if (hasApi) {
-      setFormStatus("AI 正在拆句并生成 5 道练习...");
+      setFormStatus(`AI 正在拆句并生成 ${count} 道练习...`);
       setButtonBusy(elements.buildArticle, true, "AI 生成中...");
       try {
         const data = await apiRequest("/api/generate", {
           mode: "article",
           text: article,
-          count: 5
+          count
         });
         const tasks = normalizeAiTasks(data.tasks, "article");
         if (!tasks.length) throw new Error("AI 没有返回有效题目");
@@ -994,9 +1001,9 @@
       }
     }
 
-    const prompts = splitChineseArticle(article).slice(0, 5);
+    const prompts = splitChineseArticle(article).slice(0, count);
     if (!prompts.length) {
-      setFormStatus("请先粘贴包含中文句子的文章");
+      setFormStatus("AI 暂不可用，当前无法自动处理英文内容");
       return;
     }
 
@@ -1052,17 +1059,18 @@
       document.querySelector('input[name="topic"]:checked')?.value || "campus";
     const level =
       document.querySelector('input[name="level"]:checked')?.value || "basic";
+    const count = selectedTaskCount();
     const levelLabel = level === "advanced" ? "进阶" : "基础";
 
     if (hasApi) {
-      setFormStatus("AI 正在围绕主题生成 5 道练习...");
+      setFormStatus(`AI 正在围绕主题生成 ${count} 道练习...`);
       setButtonBusy(elements.buildTopic, true, "AI 生成中...");
       try {
         const data = await apiRequest("/api/generate", {
           mode: "topic",
           topic,
           level,
-          count: 5
+          count
         });
         const tasks = normalizeAiTasks(data.tasks, "topic");
         if (!tasks.length) throw new Error("AI 没有返回有效题目");
@@ -1075,7 +1083,7 @@
       }
     }
 
-    const tasks = buildTopicTasks(topic, level);
+    const tasks = buildTopicTasks(topic, level).slice(0, count);
     setSession(tasks, `${topicLabels[topic]} · ${levelLabel}`, "topic");
   }
 

@@ -42,7 +42,7 @@ export default {
 async function handleGenerate(request, env, ctx, cors) {
   const body = await readJson(request);
   const mode = body.mode === "topic" ? "topic" : "article";
-  const count = clamp(Number(body.count) || 5, 1, 8);
+  const count = clamp(Number(body.count) || 5, 1, 20);
 
   if (mode === "article") {
     const text = cleanText(body.text, 12000);
@@ -117,8 +117,11 @@ async function generateTasks(env, input) {
   let user;
   if (input.mode === "article") {
     user = [
-      `请从下面的中文文章中选取 ${input.count} 个适合英语翻译练习的完整句子。`,
-      "尽量保留原句，不要改写原意；优先选择结构清楚且有一定练习价值的句子。",
+      `请从下面的文章中选取 ${input.count} 个适合“中文题干 → 英文翻译”练习的完整句子。`,
+      "输入文章可能是中文或英文。",
+      "如果输入是中文：尽量保留原句作为 promptZh，并给出自然准确的英文 referenceEn。",
+      "如果输入是英文：优先保留原英文句子作为 referenceEn，并给出自然、准确的中文翻译作为 promptZh。",
+      "不要生成只有词汇堆砌的句子，不要改写原意。",
       "",
       "<article>",
       input.text,
@@ -136,7 +139,7 @@ async function generateTasks(env, input) {
   const content = await callDeepSeek(env, [
     { role: "system", content: system },
     { role: "user", content: user }
-  ], 3200);
+  ], Math.min(5000, Math.max(1800, input.count * 240)));
 
   const parsed = parseJsonContent(content);
   const tasks = normalizeTasks(parsed.tasks, input.count);
@@ -189,9 +192,7 @@ async function callDeepSeek(env, messages, maxTokens) {
       messages,
       temperature: 0.2,
       max_tokens: maxTokens,
-      stream: false,
-      thinking: { type: "enabled" },
-      reasoning_effort: "high"
+      stream: false
     }),
     signal: AbortSignal.timeout(60000)
   });
