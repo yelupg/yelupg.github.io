@@ -1,0 +1,11 @@
+{
+  "name": "yelupg-translation-lab-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
