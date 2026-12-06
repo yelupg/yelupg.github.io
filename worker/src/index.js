@@ -68,13 +68,14 @@ async function handleGenerate(request, env, ctx, cors) {
     return response;
   }
 
-  const topic = Object.prototype.hasOwnProperty.call(TOPIC_LABELS, body.topic)
-    ? body.topic
-    : "campus";
+  const requestedTopic = cleanText(body.topic, 80);
+  const topic = requestedTopic
+    ? TOPIC_LABELS[requestedTopic] || requestedTopic
+    : "校园日常";
   const level = body.level === "advanced" ? "advanced" : "basic";
   const tasks = await generateTasks(env, {
     mode,
-    topic: TOPIC_LABELS[topic],
+    topic,
     level,
     count
   });
@@ -139,7 +140,7 @@ async function generateTasks(env, input) {
   const content = await callDeepSeek(env, [
     { role: "system", content: system },
     { role: "user", content: user }
-  ], Math.min(5000, Math.max(1800, input.count * 240)));
+  ], Math.min(6000, Math.max(1800, 1200 + input.count * 260)));
 
   const parsed = parseJsonContent(content);
   const tasks = normalizeTasks(parsed.tasks, input.count);

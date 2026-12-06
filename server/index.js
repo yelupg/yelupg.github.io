@@ -27,6 +27,7 @@ const server = http.createServer(async (request, response) => {
   if (request.url === "/health") {
     writeJson(response, 200, {
       ok: true,
+      version: "custom-topic-v2",
       model: ENV.DEEPSEEK_MODEL,
       hasKey: Boolean(ENV.DEEPSEEK_API_KEY)
     });

@@ -869,6 +869,46 @@ button {
   gap: 8px;
 }
 
+.topic-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--lab-line);
+  border-radius: 11px;
+  outline: 0;
+  color: var(--lab-ink);
+  background: #fff;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.topic-input:focus {
+  border-color: #9fa5ad;
+  box-shadow: 0 0 0 4px rgb(95 107 122 / 7%);
+}
+
+.topic-chips {
+  display: flex;
+  margin-top: 9px;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.topic-chips button {
+  padding: 6px 9px;
+  border: 1px solid var(--lab-line);
+  border-radius: 999px;
+  color: var(--lab-muted);
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.68rem;
+}
+
+.topic-chips button:hover {
+  border-color: #9fa5ad;
+  color: var(--lab-ink);
+}
+
 .choice,
 .segmented label {
   position: relative;

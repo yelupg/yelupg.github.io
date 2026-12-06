@@ -9,9 +9,9 @@
   <meta name="translation-lab-api"
     content="https://yelupg-tion-lab-vbfrfegkmi.cn-hangzhou.fcapp.run" />
   <link rel="icon" type="image/png" href="../favicon.png" />
-  <link rel="stylesheet" href="../styles.css?v=apple-42" />
-  <link rel="stylesheet" href="practice.css?v=apple-42" />
-  <script src="app.js?v=apple-42" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=apple-43" />
+  <link rel="stylesheet" href="practice.css?v=apple-43" />
+  <script src="app.js?v=apple-43" defer></script>
   <title>译练室 | 叶路平</title>
 </head>
 
@@ -228,23 +228,13 @@
         <section class="mode-panel" data-panel="topic" hidden>
           <fieldset class="choice-group">
             <legend>主题</legend>
-            <div class="choice-grid">
-              <label class="choice">
-                <input type="radio" name="topic" value="campus" checked />
-                <span>校园日常</span>
-              </label>
-              <label class="choice">
-                <input type="radio" name="topic" value="tech" />
-                <span>科技与设备</span>
-              </label>
-              <label class="choice">
-                <input type="radio" name="topic" value="society" />
-                <span>社会观察</span>
-              </label>
-              <label class="choice">
-                <input type="radio" name="topic" value="self" />
-                <span>自我表达</span>
-              </label>
+            <input class="topic-input" id="topicInput" type="text" maxlength="80"
+              placeholder="输入任意主题，例如：未来城市交通、旅行、面试、人工智能……" />
+            <div class="topic-chips" aria-label="快捷主题">
+              <button type="button" data-topic="校园日常">校园日常</button>
+              <button type="button" data-topic="科技与设备">科技与设备</button>
+              <button type="button" data-topic="社会观察">社会观察</button>
+              <button type="button" data-topic="自我表达">自我表达</button>
             </div>
           </fieldset>
 

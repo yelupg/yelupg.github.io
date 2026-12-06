@@ -308,6 +308,7 @@
     fileName: document.querySelector("#fileName"),
     buildArticle: document.querySelector("#buildArticle"),
     buildTopic: document.querySelector("#buildTopic"),
+    topicInput: document.querySelector("#topicInput"),
     buildCustom: document.querySelector("#buildCustom"),
     customText: document.querySelector("#customText"),
     formStatus: document.querySelector("#formStatus"),
@@ -1046,12 +1047,16 @@
   }
 
   async function buildTopicSession() {
-    const topic =
-      document.querySelector('input[name="topic"]:checked')?.value || "campus";
+    const topic = elements.topicInput.value.trim();
     const level =
       document.querySelector('input[name="level"]:checked')?.value || "basic";
     const count = selectedTaskCount();
     const levelLabel = level === "advanced" ? "进阶" : "基础";
+    if (!topic) {
+      setFormStatus("请先输入一个想练的主题");
+      elements.topicInput.focus();
+      return;
+    }
 
     if (hasApi) {
       setFormStatus(`AI 正在围绕主题生成 ${count} 道练习...`);
@@ -1065,7 +1070,7 @@
         });
         const tasks = normalizeAiTasks(data.tasks, "topic");
         if (!tasks.length) throw new Error("AI 没有返回有效题目");
-        setSession(tasks, `${topicLabels[topic]} · ${levelLabel}`, "topic");
+        setSession(tasks, `${topic} · ${levelLabel}`, "topic");
         return;
       } catch (error) {
         showToast(`AI 生成失败，已使用本地题库：${error.message}`);
@@ -1074,8 +1079,16 @@
       }
     }
 
-    const tasks = buildTopicTasks(topic, level).slice(0, count);
-    setSession(tasks, `${topicLabels[topic]} · ${levelLabel}`, "topic");
+    const topicCode = Object.keys(topicLabels).find(
+      (key) => topicLabels[key] === topic
+    );
+    if (!topicCode) {
+      setFormStatus("AI 暂不可用，自定义主题需要联网生成");
+      return;
+    }
+
+    const tasks = buildTopicTasks(topicCode, level).slice(0, count);
+    setSession(tasks, `${topic} · ${levelLabel}`, "topic");
   }
 
   function readArticleFile(file) {
@@ -1134,6 +1147,13 @@
 
     elements.buildArticle.addEventListener("click", buildArticleSession);
     elements.buildTopic.addEventListener("click", buildTopicSession);
+    document.querySelector(".topic-chips").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-topic]");
+      if (!button) return;
+      elements.topicInput.value = button.dataset.topic;
+      setFormStatus("");
+      elements.topicInput.focus();
+    });
     elements.buildCustom.addEventListener("click", buildCustomSession);
 
     elements.answerInput.addEventListener("input", () => {

@@ -5,4 +5,4 @@ worker/.dev.vars
 worker/.wrangler/
 .env
 server/node_modules/
-fc-deploy.zip
+fc-deploy*.zip
