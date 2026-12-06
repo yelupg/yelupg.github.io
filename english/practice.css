@@ -501,29 +501,6 @@ button {
   line-height: 1.65;
 }
 
-.self-check {
-  display: grid;
-  margin-top: 20px;
-  gap: 10px;
-}
-
-.self-check label {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  color: #50545b;
-  cursor: pointer;
-  font-size: 0.82rem;
-  line-height: 1.5;
-}
-
-.self-check input {
-  width: 16px;
-  height: 16px;
-  margin: 2px 0 0;
-  accent-color: var(--lab-ink);
-}
-
 .task-nav {
   display: grid;
   margin-top: 32px;
@@ -1414,10 +1391,6 @@ body {
 
 .feedback-details .answer-compare {
   margin-top: 2px;
-}
-
-.feedback-details .self-check {
-  padding-bottom: 4px;
 }
 
 .task-nav {

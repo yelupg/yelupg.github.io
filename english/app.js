@@ -326,7 +326,6 @@
       activeIndex: 0,
       drafts: {},
       submissions: {},
-      checks: {},
       grades: {},
       history: [],
       sessionTitle: "入门练习",
@@ -356,7 +355,6 @@
           parsed.submissions && typeof parsed.submissions === "object"
             ? parsed.submissions
             : {},
-        checks: parsed.checks && typeof parsed.checks === "object" ? parsed.checks : {},
         grades: parsed.grades && typeof parsed.grades === "object" ? parsed.grades : {},
         history: Array.isArray(parsed.history) ? parsed.history : [],
         sessionTitle: parsed.sessionTitle || "练习",
@@ -683,11 +681,6 @@
     }
     renderAiFeedback(grade);
     elements.feedbackDetails.open = !grade;
-
-    const checks = state.checks[task.id] || {};
-    document.querySelectorAll("[data-check]").forEach((input) => {
-      input.checked = Boolean(checks[input.dataset.check]);
-    });
   }
 
   function renderHint() {
@@ -805,7 +798,6 @@
     });
     state.history = state.history.slice(-100);
     if (changed) {
-      state.checks[task.id] = {};
       delete state.grades[task.id];
     }
 
@@ -956,7 +948,6 @@
       activeIndex: 0,
       drafts: {},
       submissions: {},
-      checks: {},
       grades: {},
       history: state.history,
       sessionTitle: title,
@@ -1109,22 +1100,12 @@
     reader.readAsText(file);
   }
 
-  function handleCheckChange(event) {
-    const input = event.target.closest("[data-check]");
-    const task = currentTask();
-    if (!input || !task || !state.submissions[task.id]) return;
-    state.checks[task.id] = state.checks[task.id] || {};
-    state.checks[task.id][input.dataset.check] = input.checked;
-    saveState();
-  }
-
   function clearCurrentSession() {
     const confirmed = window.confirm("清空本组的作答和草稿？句子列表会保留。");
     if (!confirmed) return;
 
     state.drafts = {};
     state.submissions = {};
-    state.checks = {};
     state.grades = {};
     const currentIds = new Set(state.tasks.map((task) => task.id));
     state.history = state.history.filter((item) => !currentIds.has(item.taskId));
@@ -1187,7 +1168,6 @@
       goToTask(Number(button.dataset.index));
     });
 
-    elements.feedback.addEventListener("change", handleCheckChange);
     elements.clearSession.addEventListener("click", clearCurrentSession);
   }
 
