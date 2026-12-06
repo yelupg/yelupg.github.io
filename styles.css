@@ -186,6 +186,22 @@ img {
   color: var(--ink);
 }
 
+.main-nav .nav-practice {
+  padding: 7px 12px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.main-nav .nav-practice:hover,
+.main-nav .nav-practice:focus-visible {
+  color: #fff;
+  background: var(--ink);
+}
+
 .main-nav .nav-contact {
   padding: 7px 13px;
   border-radius: 999px;
@@ -1558,8 +1574,12 @@ button:focus-visible {
   }
 
   .main-nav {
-    gap: 14px;
+    gap: 10px;
     font-size: 0.68rem;
+  }
+
+  .main-nav .nav-practice {
+    padding: 6px 10px;
   }
 
   .main-nav .nav-contact {
