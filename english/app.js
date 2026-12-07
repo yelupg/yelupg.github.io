@@ -386,6 +386,48 @@
     return matches ? matches.length : 0;
   }
 
+  const hintStopwords = new Set(
+    "a an the and or but if because although though while when where which who what how to of in on at for from with without by as is are was were be been being it this that these those there their they them we our you your i me my he she his her do does did can could should would may might must will".split(
+      " "
+    )
+  );
+
+  function filterEnglishHints(rawHints) {
+    if (!Array.isArray(rawHints)) return [];
+    return rawHints
+      .filter((hint) => typeof hint === "string")
+      .map((hint) => hint.trim())
+      .filter(
+        (hint) =>
+          hint &&
+          /[A-Za-z]/.test(hint) &&
+          !/[\u3400-\u9fff]/.test(hint)
+      )
+      .slice(0, 2);
+  }
+
+  function fallbackEnglishHints(reference) {
+    const words =
+      String(reference || "").match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g) || [];
+    const hints = [];
+    const seen = new Set();
+
+    for (const word of words) {
+      const key = word.toLowerCase();
+      if (key.length < 4 || hintStopwords.has(key) || seen.has(key)) continue;
+      seen.add(key);
+      hints.push(word);
+      if (hints.length === 2) break;
+    }
+    return hints;
+  }
+
+  function resolveTaskHints(task) {
+    const hints = filterEnglishHints(task && task.hints);
+    if (hints.length) return hints;
+    return fallbackEnglishHints(task && task.reference);
+  }
+
   async function apiRequest(path, payload) {
     if (!hasApi) throw new Error("AI 接口尚未配置");
 
@@ -436,9 +478,7 @@
           id: createTaskId(source, prompt, index),
           prompt,
           reference,
-          hints: Array.isArray(task.hints)
-            ? task.hints.filter((hint) => typeof hint === "string").slice(0, 2)
-            : [],
+          hints: filterEnglishHints(task.hints),
           level: task.level === "advanced" ? "advanced" : "basic",
           focus: Array.isArray(task.focus)
             ? task.focus.filter((item) => typeof item === "string").slice(0, 2)
@@ -683,7 +723,7 @@
 
   function renderHint() {
     const task = currentTask();
-    const hints = task && Array.isArray(task.hints) ? task.hints : [];
+    const hints = resolveTaskHints(task);
     elements.hintButton.hidden = hints.length === 0;
     elements.hintButton.setAttribute("aria-expanded", "false");
     elements.hintButton.querySelector("span").textContent = "＋";
