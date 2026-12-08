@@ -9,9 +9,10 @@
   <meta name="translation-lab-api"
     content="https://yelupg-tion-lab-vbfrfegkmi.cn-hangzhou.fcapp.run" />
   <link rel="icon" type="image/png" href="../favicon.png" />
-  <link rel="stylesheet" href="../styles.css?v=apple-56" />
-  <link rel="stylesheet" href="practice.css?v=apple-56" />
-  <script src="app.js?v=apple-56" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=apple-57" />
+  <link rel="stylesheet" href="practice.css?v=apple-57" />
+  <script src="app.js?v=apple-57" defer></script>
+  <script src="sync.js?v=apple-57" defer></script>
   <title>译练室</title>
 </head>
 
@@ -45,9 +46,14 @@
           <span>今日 <strong id="todayCount">0</strong></span>
           <span>本组 <strong id="sessionDoneCount">0/4</strong></span>
         </div>
-        <button class="practice-button practice-button-primary" id="openSourceDialog" type="button">
-          导入内容
-        </button>
+        <div class="studio-actions">
+          <button class="practice-button practice-button-quiet" id="openSyncDialog" type="button">
+            同步码
+          </button>
+          <button class="practice-button practice-button-primary" id="openSourceDialog" type="button">
+            导入内容
+          </button>
+        </div>
       </div>
     </section>
 
@@ -181,7 +187,7 @@
 
   <footer class="practice-footer">
     <span>yelupg · 译练室</span>
-    <span>练习记录保存在当前设备</span>
+    <span>练习记录保存在当前设备 · 可用同步码迁移</span>
   </footer>
 
   <dialog class="source-dialog" id="sourceDialog" aria-labelledby="source-dialog-title">
@@ -267,6 +273,51 @@
 
         <p class="form-status" id="formStatus" role="status"></p>
       </form>
+    </div>
+  </dialog>
+
+  <dialog class="source-dialog sync-dialog" id="syncDialog" aria-labelledby="sync-dialog-title">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <div>
+          <p class="practice-kicker">PORTABLE BACKUP</p>
+          <h2 id="sync-dialog-title">同步码</h2>
+        </div>
+        <button class="dialog-close" id="closeSyncDialog" type="button" aria-label="关闭">×</button>
+      </header>
+
+      <p class="sync-intro">在一台设备生成恢复码，再到另一台设备粘贴恢复。同步码包含练习记录，请勿公开分享。</p>
+
+      <div class="sync-grid">
+        <section class="sync-panel" aria-labelledby="sync-generate-title">
+          <h3 id="sync-generate-title">备份当前设备</h3>
+          <p class="sync-note">包含当前题目、草稿、作答和历史记录。</p>
+          <textarea class="sync-code" id="syncCodeOutput" rows="6" readonly spellcheck="false"
+            placeholder="点击“生成同步码”后显示"></textarea>
+          <div class="sync-actions">
+            <button class="practice-button practice-button-primary" id="generateSyncCode" type="button">
+              生成同步码
+            </button>
+            <button class="practice-button practice-button-quiet" id="copySyncCode" type="button" disabled>
+              复制
+            </button>
+          </div>
+          <p class="sync-status" id="syncGenerateStatus" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="sync-panel" aria-labelledby="sync-restore-title">
+          <h3 id="sync-restore-title">从恢复码恢复</h3>
+          <label class="field-label" for="syncCodeInput">粘贴另一台设备的同步码</label>
+          <textarea class="sync-code" id="syncCodeInput" rows="6" spellcheck="false" autocomplete="off"
+            placeholder="YL-SYNC-1..."></textarea>
+          <div class="sync-actions">
+            <button class="practice-button practice-button-primary" id="restoreSyncCode" type="button">
+              恢复并重新载入
+            </button>
+          </div>
+          <p class="sync-status" id="syncRestoreStatus" role="status" aria-live="polite"></p>
+        </section>
+      </div>
     </div>
   </dialog>
 

@@ -986,6 +986,99 @@ button {
   font-size: 0.75rem;
 }
 
+.sync-dialog {
+  width: min(820px, calc(100% - 28px));
+}
+
+.sync-intro {
+  margin: 16px 0 0;
+  color: var(--lab-muted);
+  font-size: 0.76rem;
+  line-height: 1.65;
+}
+
+.sync-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.sync-panel {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sync-panel + .sync-panel {
+  padding-left: 24px;
+  border-left: 1px solid var(--lab-line);
+}
+
+.sync-panel h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.sync-note {
+  margin: 0;
+  color: var(--lab-muted);
+  font-size: 0.7rem;
+  line-height: 1.6;
+}
+
+.sync-code {
+  width: 100%;
+  min-height: 132px;
+  padding: 12px;
+  resize: vertical;
+  border: 1px solid var(--lab-line);
+  border-radius: 12px;
+  outline: 0;
+  color: var(--lab-ink);
+  background: #f7f8f9;
+  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: 0.68rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.sync-code:focus {
+  border-color: #9da3ab;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgb(0 0 0 / 5%);
+}
+
+.sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sync-actions .practice-button {
+  width: auto;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 0.74rem;
+}
+
+.sync-status {
+  min-height: 18px;
+  margin: 0;
+  color: var(--lab-muted);
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.sync-status.is-error {
+  color: var(--lab-danger);
+}
+
+.sync-status.is-success {
+  color: #277a52;
+}
+
 .toast {
   position: fixed;
   right: 20px;
@@ -1288,6 +1381,12 @@ body {
   gap: 16px;
 }
 
+.studio-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .studio-stats {
   display: flex;
   align-items: center;
@@ -1581,6 +1680,11 @@ body {
     gap: 8px;
   }
 
+  .studio-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
   .studio-tools .practice-button {
     min-height: 36px;
     padding: 0 13px;
@@ -1590,6 +1694,22 @@ body {
   .studio-stats {
     gap: 8px;
     font-size: 0.58rem;
+  }
+
+  .sync-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .sync-panel + .sync-panel {
+    padding-top: 20px;
+    padding-left: 0;
+    border-top: 1px solid var(--lab-line);
+    border-left: 0;
+  }
+
+  .sync-code {
+    min-height: 112px;
   }
 
   .practice-card {
