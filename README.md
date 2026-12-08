@@ -12,3 +12,7 @@ Personal website for GitHub Pages.
 6. Wait for the deployment to complete.
 
 Production URL: <https://yelupg.github.io>
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for feature updates, fixes, and improvements.
