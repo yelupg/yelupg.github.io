@@ -9,9 +9,9 @@
   <meta name="translation-lab-api"
     content="https://yelupg-tion-lab-vbfrfegkmi.cn-hangzhou.fcapp.run" />
   <link rel="icon" type="image/png" href="../favicon.png" />
-  <link rel="stylesheet" href="../styles.css?v=apple-47" />
-  <link rel="stylesheet" href="practice.css?v=apple-47" />
-  <script src="app.js?v=apple-47" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=apple-48" />
+  <link rel="stylesheet" href="practice.css?v=apple-48" />
+  <script src="app.js?v=apple-48" defer></script>
   <title>译练室</title>
 </head>
 
@@ -94,9 +94,12 @@
           </div>
           <div class="feedback-head-actions">
             <span id="referenceStatus">AI 批改</span>
-            <button class="text-button" id="editAnswerButton" type="button">修改答案</button>
+            <button class="text-button" id="retryGradeButton" type="button" hidden>重新批改</button>
+            <button class="text-button" id="editAnswerButton" type="button">重新写</button>
           </div>
         </header>
+
+        <p class="grade-error" id="gradeError" role="status" hidden></p>
 
         <div class="ai-feedback" id="aiFeedback" hidden>
           <div class="ai-feedback-tags">
@@ -132,6 +135,14 @@
         </details>
       </section>
 
+      <details class="attempt-history" id="attemptHistory" hidden>
+        <summary class="attempt-history-head">
+          <span>本句记录</span>
+          <span id="attemptHistoryCount">0 次</span>
+        </summary>
+        <ol class="attempt-history-list" id="attemptHistoryList"></ol>
+      </details>
+
       <footer class="task-nav">
         <button class="task-nav-button" id="prevTask" type="button">上一句</button>
         <div class="task-progress">
@@ -159,7 +170,7 @@
     <details class="studio-drawer">
       <summary>
         <span>练习历史</span>
-        <span id="historyCount">0 句</span>
+        <span id="historyCount">0 次</span>
       </summary>
       <div class="drawer-content">
         <h2 class="visually-hidden" id="history-title">练习历史</h2>
@@ -256,6 +267,57 @@
 
         <p class="form-status" id="formStatus" role="status"></p>
       </form>
+    </div>
+  </dialog>
+
+  <dialog class="source-dialog history-dialog" id="historyDialog" aria-labelledby="history-dialog-title">
+    <div class="dialog-shell history-dialog-shell">
+      <header class="dialog-head">
+        <div>
+          <p class="practice-kicker">PRACTICE ARCHIVE</p>
+          <h2 id="history-dialog-title">练习记录</h2>
+        </div>
+        <button class="dialog-close" id="historyCloseButton" type="button" aria-label="关闭">×</button>
+      </header>
+
+      <p class="history-detail-meta" id="historyDetailMeta"></p>
+
+      <section class="history-detail-block">
+        <span>原题</span>
+        <p id="historyDetailPrompt"></p>
+      </section>
+
+      <section class="history-detail-block">
+        <span>你的英文</span>
+        <p class="history-detail-answer" id="historyDetailAnswer"></p>
+      </section>
+
+      <section class="history-detail-block" id="historyDetailReferenceBlock" hidden>
+        <span>参考表达</span>
+        <p id="historyDetailReference"></p>
+      </section>
+
+      <section class="ai-feedback history-detail-review" id="historyDetailReview" hidden>
+        <div class="ai-feedback-tags">
+          <span id="historyMeaningTag"></span>
+          <span id="historyNaturalTag"></span>
+        </div>
+        <div class="ai-corrected">
+          <span>修改后的表达</span>
+          <p id="historyCorrected"></p>
+        </div>
+        <ul class="grammar-issues" id="historyIssueList"></ul>
+        <p class="ai-explanation" id="historyExplanation"></p>
+      </section>
+
+      <div class="history-dialog-actions">
+        <button class="practice-button practice-button-primary" id="historyOpenTask" type="button">
+          回到这道题
+        </button>
+        <button class="practice-button practice-button-quiet" id="historyCloseFooter" type="button">
+          关闭
+        </button>
+      </div>
     </div>
   </dialog>
 

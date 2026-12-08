@@ -278,6 +278,8 @@
     feedback: document.querySelector("#feedback"),
     feedbackDetails: document.querySelector("#feedbackDetails"),
     referenceStatus: document.querySelector("#referenceStatus"),
+    retryGradeButton: document.querySelector("#retryGradeButton"),
+    gradeError: document.querySelector("#gradeError"),
     editAnswerButton: document.querySelector("#editAnswerButton"),
     userAnswerDisplay: document.querySelector("#userAnswerDisplay"),
     referenceAnswer: document.querySelector("#referenceAnswer"),
@@ -311,11 +313,30 @@
     formStatus: document.querySelector("#formStatus"),
     historyList: document.querySelector("#historyList"),
     historyCount: document.querySelector("#historyCount"),
+    historyDialog: document.querySelector("#historyDialog"),
+    historyCloseButton: document.querySelector("#historyCloseButton"),
+    historyCloseFooter: document.querySelector("#historyCloseFooter"),
+    historyDetailMeta: document.querySelector("#historyDetailMeta"),
+    historyDetailPrompt: document.querySelector("#historyDetailPrompt"),
+    historyDetailAnswer: document.querySelector("#historyDetailAnswer"),
+    historyDetailReferenceBlock: document.querySelector("#historyDetailReferenceBlock"),
+    historyDetailReference: document.querySelector("#historyDetailReference"),
+    historyDetailReview: document.querySelector("#historyDetailReview"),
+    historyMeaningTag: document.querySelector("#historyMeaningTag"),
+    historyNaturalTag: document.querySelector("#historyNaturalTag"),
+    historyCorrected: document.querySelector("#historyCorrected"),
+    historyIssueList: document.querySelector("#historyIssueList"),
+    historyExplanation: document.querySelector("#historyExplanation"),
+    historyOpenTask: document.querySelector("#historyOpenTask"),
+    attemptHistory: document.querySelector("#attemptHistory"),
+    attemptHistoryCount: document.querySelector("#attemptHistoryCount"),
+    attemptHistoryList: document.querySelector("#attemptHistoryList"),
     toast: document.querySelector("#toast")
   };
 
   let toastTimer = 0;
   let draftTimer = 0;
+  let activeHistoryItem = null;
   let state = loadState();
 
   function createInitialState() {
@@ -440,9 +461,92 @@
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error(data.error || `请求失败 (${response.status})`);
+      const error = new Error(data.error || `请求失败 (${response.status})`);
+      error.status = response.status;
+      throw error;
     }
     return data;
+  }
+
+  function wait(ms) {
+    return new Promise((resolve) => window.setTimeout(resolve, ms));
+  }
+
+  async function requestGradeWithRetry(payload) {
+    let lastError;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      if (attempt > 0) await wait(900);
+      try {
+        return await apiRequest("/api/grade", payload);
+      } catch (error) {
+        lastError = error;
+        const retryable =
+          !error.status ||
+          error.status === 408 ||
+          error.status === 429 ||
+          error.status >= 500;
+        if (!retryable || attempt === 1) throw error;
+      }
+    }
+    throw lastError;
+  }
+
+  function clearGradeFailure() {
+    elements.gradeError.hidden = true;
+    elements.gradeError.textContent = "";
+    elements.retryGradeButton.hidden = true;
+    elements.retryGradeButton.disabled = false;
+    elements.retryGradeButton.textContent = "重新批改";
+  }
+
+  function setGradeFailure(message) {
+    elements.gradeError.textContent = message;
+    elements.gradeError.hidden = false;
+    elements.retryGradeButton.hidden = false;
+    elements.referenceStatus.textContent = "批改失败";
+  }
+
+  async function gradeCurrentAnswer(task, text, historyRecord) {
+    if (!hasApi) {
+      showToast("AI 接口尚未配置，暂时无法批改");
+      return;
+    }
+
+    clearGradeFailure();
+    elements.retryGradeButton.hidden = false;
+    elements.retryGradeButton.disabled = true;
+    elements.retryGradeButton.textContent = "批改中...";
+    setButtonBusy(elements.submitAnswer, true, "AI 批改中...");
+    elements.referenceStatus.textContent = "正在批改";
+
+    try {
+      const data = await requestGradeWithRetry({
+        promptZh: task.prompt,
+        referenceEn: task.reference || "",
+        userAnswer: text,
+        level: task.level
+      });
+      const grade = normalizeAiGrade(data.grade);
+      state.grades[task.id] = grade;
+      if (historyRecord) {
+        historyRecord.grade = grade;
+        historyRecord.reference = task.reference || historyRecord.reference || "";
+      }
+      saveState();
+      renderFeedback();
+      renderAttemptHistory();
+      renderHistory();
+      clearGradeFailure();
+      showToast("AI 批改完成");
+    } catch (error) {
+      renderFeedback();
+      setGradeFailure(`批改失败：${error.message}。答案已保存，可以点击“重新批改”。`);
+      showToast(`AI 批改未完成：${error.message}`);
+    } finally {
+      setButtonBusy(elements.submitAnswer, false);
+      elements.retryGradeButton.disabled = false;
+      elements.retryGradeButton.textContent = "重新批改";
+    }
   }
 
   function setButtonBusy(button, busy, busyLabel) {
@@ -589,12 +693,104 @@
     }).format(date);
   }
 
+  function getHistoryKey(item, index = 0) {
+    return String(
+      item.historyId ||
+        `${item.taskId || "history"}-${item.submittedAt || index}`
+    );
+  }
+
+  function getHistoryAttempt(item) {
+    if (Number.isInteger(item.attempt) && item.attempt > 0) {
+      return item.attempt;
+    }
+    const attempts = state.history
+      .filter((entry) => entry.taskId === item.taskId)
+      .sort((a, b) => a.submittedAt - b.submittedAt);
+    const index = attempts.findIndex(
+      (entry) => getHistoryKey(entry) === getHistoryKey(item)
+    );
+    return index >= 0 ? index + 1 : 1;
+  }
+
+  function renderHistoryDetail(item) {
+    if (!item) return;
+    activeHistoryItem = item;
+
+    const taskIndex = state.tasks.findIndex((task) => task.id === item.taskId);
+    const task = taskIndex >= 0 ? state.tasks[taskIndex] : null;
+    const grade = item.grade || state.grades[item.taskId] || null;
+    const reference = item.reference || (task && task.reference) || "";
+    const source = sourceLabels[item.source] || "练习";
+
+    elements.historyDetailMeta.textContent =
+      `${item.sessionTitle || "练习"} · ${source} · ${formatHistoryDate(item.submittedAt)}`;
+    elements.historyDetailPrompt.textContent = item.prompt || "";
+    elements.historyDetailAnswer.textContent = item.answer || "已完成";
+    elements.historyDetailReferenceBlock.hidden = !reference;
+    elements.historyDetailReference.textContent = reference;
+
+    elements.historyDetailReview.hidden = !grade;
+    const issueFragment = document.createDocumentFragment();
+    if (grade) {
+      const meaningLabels = {
+        complete: ["意思完整", "is-positive"],
+        partial: ["意思基本完整", "is-warning"],
+        incomplete: ["有信息遗漏", "is-negative"]
+      };
+      const naturalLabels = {
+        natural: ["表达自然", "is-positive"],
+        understandable: ["表达可理解", "is-warning"],
+        awkward: ["表达不够自然", "is-negative"]
+      };
+      const meaning = meaningLabels[grade.meaning] || meaningLabels.partial;
+      const natural =
+        naturalLabels[grade.naturalness] || naturalLabels.understandable;
+
+      setFeedbackTag(elements.historyMeaningTag, meaning[0], meaning[1]);
+      setFeedbackTag(elements.historyNaturalTag, natural[0], natural[1]);
+      elements.historyCorrected.textContent =
+        grade.corrected || "保持当前表达即可。";
+      elements.historyExplanation.textContent = grade.explanation || "";
+
+      (grade.grammarIssues || []).forEach((issue) => {
+        const listItem = document.createElement("li");
+        const change = document.createElement("strong");
+        const reason = document.createElement("span");
+        change.textContent =
+          `${issue.original || "原表达"} → ${issue.correction || "建议修改"}`;
+        reason.textContent = issue.reason || "";
+        listItem.append(change, reason);
+        issueFragment.append(listItem);
+      });
+    }
+    elements.historyIssueList.replaceChildren(issueFragment);
+
+    elements.historyOpenTask.hidden = taskIndex < 0;
+    if (taskIndex >= 0) {
+      elements.historyOpenTask.dataset.index = String(taskIndex);
+    } else {
+      delete elements.historyOpenTask.dataset.index;
+    }
+
+    if (typeof elements.historyDialog.showModal === "function") {
+      elements.historyDialog.showModal();
+    } else {
+      elements.historyDialog.setAttribute("open", "");
+    }
+  }
+
+  function closeHistoryDialog() {
+    activeHistoryItem = null;
+    if (elements.historyDialog.open) elements.historyDialog.close();
+    else elements.historyDialog.removeAttribute("open");
+  }
+
   function renderHistory() {
     const history = state.history
       .slice()
-      .sort((a, b) => b.submittedAt - a.submittedAt)
-      .slice(0, 8);
-    elements.historyCount.textContent = `${state.history.length} 句`;
+      .sort((a, b) => b.submittedAt - a.submittedAt);
+    elements.historyCount.textContent = `${state.history.length} 次`;
 
     if (!history.length) {
       const empty = document.createElement("li");
@@ -607,24 +803,74 @@
     const fragment = document.createDocumentFragment();
     history.forEach((item) => {
       const row = document.createElement("li");
+      const button = document.createElement("button");
       const copy = document.createElement("div");
       const prompt = document.createElement("p");
       const meta = document.createElement("div");
       const answer = document.createElement("p");
 
-      row.className = "history-item";
+      button.type = "button";
+      button.className = "history-item";
+      button.dataset.historyKey = getHistoryKey(item);
+      button.setAttribute("aria-label", `查看历史记录：${item.prompt}`);
       prompt.className = "history-prompt";
       prompt.textContent = item.prompt;
       meta.className = "history-meta";
-      meta.textContent = `${item.sessionTitle || "练习"} · ${formatHistoryDate(item.submittedAt)}`;
+      meta.textContent =
+        `${item.sessionTitle || "练习"} · 第 ${getHistoryAttempt(item)} 次 · ${formatHistoryDate(item.submittedAt)}`;
       copy.append(prompt, meta);
 
       answer.className = "history-answer";
       answer.textContent = item.answer || "已完成";
-      row.append(copy, answer);
+      button.append(copy, answer);
+      row.append(button);
       fragment.append(row);
     });
     elements.historyList.replaceChildren(fragment);
+  }
+
+  function renderAttemptHistory() {
+    const task = currentTask();
+    if (!task) {
+      elements.attemptHistory.hidden = true;
+      return;
+    }
+
+    const attempts = state.history
+      .filter((item) => item.taskId === task.id)
+      .sort((a, b) => b.submittedAt - a.submittedAt);
+
+    elements.attemptHistory.hidden = attempts.length === 0;
+    elements.attemptHistoryCount.textContent = `${attempts.length} 次`;
+    if (!attempts.length) {
+      elements.attemptHistoryList.replaceChildren();
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    attempts.forEach((item, index) => {
+      const row = document.createElement("li");
+      const button = document.createElement("button");
+      const copy = document.createElement("span");
+      const meta = document.createElement("span");
+
+      button.type = "button";
+      button.className = "attempt-item";
+      if (index === 0) button.classList.add("is-latest");
+      button.dataset.historyKey = getHistoryKey(item);
+      button.setAttribute("aria-label", `查看第 ${getHistoryAttempt(item)} 次作答`);
+
+      copy.className = "attempt-copy";
+      copy.textContent = item.answer || "已完成";
+      meta.className = "attempt-meta";
+      meta.textContent =
+        `${index === 0 ? "最近一次 · " : ""}第 ${getHistoryAttempt(item)} 次 · ${formatHistoryDate(item.submittedAt)}`;
+
+      button.append(copy, meta);
+      row.append(button);
+      fragment.append(row);
+    });
+    elements.attemptHistoryList.replaceChildren(fragment);
   }
 
   function setFeedbackTag(element, text, tone) {
@@ -735,6 +981,7 @@
     const task = currentTask();
     if (!task) return;
 
+    clearGradeFailure();
     elements.sessionTitle.textContent = state.sessionTitle;
     elements.taskSource.textContent = sourceLabels[task.source] || "练习";
     elements.taskLevel.textContent = task.level === "advanced" ? "进阶" : "基础";
@@ -755,6 +1002,7 @@
 
     renderHint();
     renderFeedback();
+    renderAttemptHistory();
     renderStats();
     renderSessionList();
   }
@@ -772,6 +1020,7 @@
   }
 
   function hideFeedback() {
+    clearGradeFailure();
     elements.feedback.hidden = true;
     elements.practiceCard.classList.remove("is-reviewing");
   }
@@ -819,21 +1068,32 @@
     }
 
     const previous = state.submissions[task.id];
+    const previousGrade = state.grades[task.id] || null;
     const changed = !previous || previous.text !== text;
+    const submittedAt = Date.now();
+    const historyId = `${task.id}-${submittedAt}`;
+    const attempt =
+      state.history.filter((item) => item.taskId === task.id).length + 1;
     state.drafts[task.id] = text;
     state.submissions[task.id] = {
       text,
-      submittedAt: Date.now()
+      submittedAt
     };
-    state.history = state.history.filter((item) => item.taskId !== task.id);
-    state.history.push({
+    const historyRecord = {
+      historyId,
       taskId: task.id,
+      attempt,
       prompt: task.prompt,
       sessionTitle: state.sessionTitle,
       source: task.source,
+      reference: task.reference || "",
+      hints: Array.isArray(task.hints) ? task.hints : [],
+      level: task.level,
       answer: text,
-      submittedAt: state.submissions[task.id].submittedAt
-    });
+      submittedAt,
+      grade: changed ? null : previousGrade
+    };
+    state.history.push(historyRecord);
     state.history = state.history.slice(-100);
     if (changed) {
       delete state.grades[task.id];
@@ -843,6 +1103,7 @@
     elements.draftState.textContent = "已自动保存";
     saveState();
     renderFeedback();
+    renderAttemptHistory();
     renderStats();
     renderSessionList();
 
@@ -851,26 +1112,7 @@
       return;
     }
 
-    setButtonBusy(elements.submitAnswer, true, "AI 批改中...");
-    elements.referenceStatus.textContent = "正在批改";
-    try {
-      const data = await apiRequest("/api/grade", {
-        promptZh: task.prompt,
-        referenceEn: task.reference || "",
-        userAnswer: text,
-        level: task.level
-      });
-      state.grades[task.id] = normalizeAiGrade(data.grade);
-      saveState();
-      renderFeedback();
-      renderHistory();
-      showToast("AI 批改完成");
-    } catch (error) {
-      showToast(`AI 批改未完成：${error.message}`);
-      renderFeedback();
-    } finally {
-      setButtonBusy(elements.submitAnswer, false);
-    }
+    await gradeCurrentAnswer(task, text, historyRecord);
   }
 
   function showToast(message) {
@@ -1170,6 +1412,15 @@
     });
 
     elements.submitAnswer.addEventListener("click", submitCurrentAnswer);
+    elements.retryGradeButton.addEventListener("click", () => {
+      const task = currentTask();
+      const submission = task && state.submissions[task.id];
+      if (!task || !submission) return;
+      const historyRecord = state.history
+        .filter((item) => item.taskId === task.id)
+        .sort((a, b) => b.submittedAt - a.submittedAt)[0];
+      gradeCurrentAnswer(task, submission.text, historyRecord);
+    });
     elements.editAnswerButton.addEventListener("click", editCurrentAnswer);
     elements.prevTask.addEventListener("click", () => goToTask(state.activeIndex - 1));
     elements.nextTask.addEventListener("click", () => goToTask(state.activeIndex + 1));
@@ -1186,6 +1437,33 @@
       const button = event.target.closest(".session-item");
       if (!button) return;
       goToTask(Number(button.dataset.index));
+    });
+
+    const openHistoryRecord = (event) => {
+      const button = event.target.closest("[data-history-key]");
+      if (!button) return;
+      const item = state.history.find(
+        (entry) => getHistoryKey(entry) === button.dataset.historyKey
+      );
+      renderHistoryDetail(item);
+    };
+
+    elements.historyList.addEventListener("click", openHistoryRecord);
+    elements.attemptHistoryList.addEventListener("click", openHistoryRecord);
+
+    elements.historyCloseButton.addEventListener("click", closeHistoryDialog);
+    elements.historyCloseFooter.addEventListener("click", closeHistoryDialog);
+    elements.historyDialog.addEventListener("click", (event) => {
+      if (event.target === elements.historyDialog) closeHistoryDialog();
+    });
+    elements.historyOpenTask.addEventListener("click", () => {
+      if (!activeHistoryItem) return;
+      const taskIndex = state.tasks.findIndex(
+        (task) => task.id === activeHistoryItem.taskId
+      );
+      if (taskIndex < 0) return;
+      closeHistoryDialog();
+      goToTask(taskIndex);
     });
 
     elements.clearSession.addEventListener("click", clearCurrentSession);
