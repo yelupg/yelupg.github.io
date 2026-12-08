@@ -439,6 +439,10 @@ button {
   background: #f2f8f5;
 }
 
+.ai-corrected[hidden] {
+  display: none;
+}
+
 .ai-corrected > span,
 .ai-alternatives > span {
   color: var(--lab-muted);

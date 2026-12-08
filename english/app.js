@@ -286,6 +286,7 @@
     aiFeedback: document.querySelector("#aiFeedback"),
     meaningTag: document.querySelector("#meaningTag"),
     naturalTag: document.querySelector("#naturalTag"),
+    aiCorrectedBlock: document.querySelector("#aiCorrectedBlock"),
     aiCorrected: document.querySelector("#aiCorrected"),
     grammarIssueList: document.querySelector("#grammarIssueList"),
     aiExplanation: document.querySelector("#aiExplanation"),
@@ -324,6 +325,7 @@
     historyDetailReview: document.querySelector("#historyDetailReview"),
     historyMeaningTag: document.querySelector("#historyMeaningTag"),
     historyNaturalTag: document.querySelector("#historyNaturalTag"),
+    historyCorrectedBlock: document.querySelector("#historyCorrectedBlock"),
     historyCorrected: document.querySelector("#historyCorrected"),
     historyIssueList: document.querySelector("#historyIssueList"),
     historyExplanation: document.querySelector("#historyExplanation"),
@@ -749,8 +751,10 @@
 
       setFeedbackTag(elements.historyMeaningTag, meaning[0], meaning[1]);
       setFeedbackTag(elements.historyNaturalTag, natural[0], natural[1]);
-      elements.historyCorrected.textContent =
-        grade.corrected || "保持当前表达即可。";
+      elements.historyCorrectedBlock.hidden = Boolean(reference);
+      elements.historyCorrected.textContent = reference
+        ? ""
+        : grade.corrected || "保持当前表达即可。";
       elements.historyExplanation.textContent = grade.explanation || "";
 
       (grade.grammarIssues || []).forEach((issue) => {
@@ -901,7 +905,12 @@
     elements.aiFeedback.hidden = false;
     setFeedbackTag(elements.meaningTag, meaning[0], meaning[1]);
     setFeedbackTag(elements.naturalTag, natural[0], natural[1]);
-    elements.aiCorrected.textContent = grade.corrected || "保持当前表达即可。";
+    const task = currentTask();
+    const showCorrected = !(task && task.reference);
+    elements.aiCorrectedBlock.hidden = !showCorrected;
+    elements.aiCorrected.textContent = showCorrected
+      ? grade.corrected || "保持当前表达即可。"
+      : "";
 
     const issueFragment = document.createDocumentFragment();
     grade.grammarIssues.forEach((issue) => {
