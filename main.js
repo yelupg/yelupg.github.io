@@ -248,6 +248,7 @@
     document.querySelector(".hero-actions"),
     document.querySelector(".hero-visual"),
     document.querySelector(".project-gallery"),
+    document.querySelector("#memorial"),
     document.querySelector("#contact")
   ].filter(Boolean);
 
