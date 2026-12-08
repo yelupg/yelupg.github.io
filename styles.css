@@ -356,15 +356,15 @@ img {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 22px;
-  border: 1px solid #4b95e8;
+  border: 1px solid #bfd9f7;
   border-radius: 26px;
-  color: #fff;
-  background: #0b63ce;
+  color: var(--ink);
+  background: #eaf4ff;
   text-align: left;
   text-decoration: none;
   box-shadow:
-    0 28px 64px -38px rgb(0 79 170 / 64%),
-    inset 0 1px 0 rgb(255 255 255 / 16%);
+    0 28px 64px -42px rgb(45 100 170 / 38%),
+    inset 0 1px 0 rgb(255 255 255 / 72%);
   transition:
     transform 180ms ease,
     background-color 180ms ease,
@@ -373,11 +373,11 @@ img {
 }
 
 .hero-practice-entry:hover {
-  border-color: #7db6f4;
-  background: #005bbd;
+  border-color: #8dbbef;
+  background: #dfeeff;
   box-shadow:
-    0 32px 72px -38px rgb(0 79 170 / 72%),
-    inset 0 1px 0 rgb(255 255 255 / 20%);
+    0 32px 72px -42px rgb(45 100 170 / 44%),
+    inset 0 1px 0 rgb(255 255 255 / 84%);
   transform: translateY(-3px);
 }
 
@@ -387,9 +387,9 @@ img {
   height: 64px;
   flex: 0 0 64px;
   border-radius: 18px;
-  color: #0b63ce;
-  background: #fff;
-  box-shadow: 0 14px 28px -18px rgb(0 42 96 / 70%);
+  color: #fff;
+  background: var(--blue);
+  box-shadow: 0 14px 28px -18px rgb(0 79 170 / 64%);
   font-size: 1.55rem;
   font-weight: 700;
   place-items: center;
@@ -402,7 +402,7 @@ img {
 }
 
 .hero-practice-kicker {
-  color: rgb(255 255 255 / 74%);
+  color: #2469ad;
   font-family: "JetBrains Mono", monospace;
   font-size: 0.62rem;
 }
@@ -416,14 +416,14 @@ img {
 
 .hero-practice-note {
   margin-top: 8px;
-  color: rgb(255 255 255 / 94%);
+  color: #2c3f55;
   font-size: 0.9rem;
   line-height: 1.55;
 }
 
 .hero-practice-meta {
   margin-top: 7px;
-  color: rgb(255 255 255 / 70%);
+  color: #5b7189;
   font-family: "JetBrains Mono", monospace;
   font-size: 0.62rem;
 }
@@ -435,8 +435,8 @@ img {
   align-items: center;
   gap: 12px;
   border-radius: 999px;
-  color: var(--ink);
-  background: #fff;
+  color: #fff;
+  background: var(--blue);
   font-size: 0.8rem;
   font-weight: 650;
   white-space: nowrap;
@@ -451,8 +451,8 @@ img {
   height: 34px;
   flex: 0 0 34px;
   border-radius: 50%;
-  color: #fff;
-  background: var(--ink);
+  color: var(--blue);
+  background: #fff;
   font-size: 1rem;
   place-items: center;
   transition:
@@ -462,14 +462,14 @@ img {
 }
 
 .hero-practice-entry:hover .hero-practice-action {
-  color: var(--blue);
-  background: #fff;
+  color: #fff;
+  background: var(--blue-hover);
   transform: translateY(-1px);
 }
 
 .hero-practice-entry:hover .hero-practice-arrow {
-  color: #fff;
-  background: var(--blue);
+  color: var(--blue);
+  background: #fff;
   transform: translateX(4px);
 }
 
