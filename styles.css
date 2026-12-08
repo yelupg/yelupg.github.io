@@ -348,28 +348,51 @@ img {
 
 .hero-practice-entry {
   order: 8;
-  display: flex;
-  width: min(760px, 100%);
-  min-height: 106px;
-  margin-top: 18px;
-  padding: 22px 24px;
+  display: grid;
+  width: min(860px, 100%);
+  min-height: 138px;
+  margin-top: 22px;
+  padding: 24px 26px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  border-radius: 22px;
+  gap: 22px;
+  border: 1px solid #4b95e8;
+  border-radius: 26px;
   color: #fff;
-  background: var(--ink);
+  background: #0b63ce;
   text-align: left;
   text-decoration: none;
-  box-shadow: 0 20px 46px -34px rgb(0 0 0 / 42%);
+  box-shadow:
+    0 28px 64px -38px rgb(0 79 170 / 64%),
+    inset 0 1px 0 rgb(255 255 255 / 16%);
   transition:
     transform 180ms ease,
-    background-color 180ms ease;
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .hero-practice-entry:hover {
-  background: #333337;
-  transform: translateY(-1px);
+  border-color: #7db6f4;
+  background: #005bbd;
+  box-shadow:
+    0 32px 72px -38px rgb(0 79 170 / 72%),
+    inset 0 1px 0 rgb(255 255 255 / 20%);
+  transform: translateY(-3px);
+}
+
+.hero-practice-mark {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: 18px;
+  color: #0b63ce;
+  background: #fff;
+  box-shadow: 0 14px 28px -18px rgb(0 42 96 / 70%);
+  font-size: 1.55rem;
+  font-weight: 700;
+  place-items: center;
 }
 
 .hero-practice-copy {
@@ -379,37 +402,74 @@ img {
 }
 
 .hero-practice-kicker {
-  color: rgb(255 255 255 / 58%);
+  color: rgb(255 255 255 / 74%);
   font-family: "JetBrains Mono", monospace;
   font-size: 0.62rem;
 }
 
 .hero-practice-copy strong {
-  margin-top: 5px;
-  font-size: 1.24rem;
-  font-weight: 620;
+  margin-top: 6px;
+  font-size: 1.55rem;
+  font-weight: 660;
+  letter-spacing: 0;
 }
 
 .hero-practice-note {
-  margin-top: 4px;
-  color: rgb(255 255 255 / 66%);
-  font-size: 0.76rem;
+  margin-top: 8px;
+  color: rgb(255 255 255 / 94%);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.hero-practice-meta {
+  margin-top: 7px;
+  color: rgb(255 255 255 / 70%);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.62rem;
+}
+
+.hero-practice-action {
+  display: flex;
+  min-height: 48px;
+  padding: 0 7px 0 18px;
+  align-items: center;
+  gap: 12px;
+  border-radius: 999px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 0.8rem;
+  font-weight: 650;
+  white-space: nowrap;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
 }
 
 .hero-practice-arrow {
   display: grid;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
   border-radius: 50%;
-  color: var(--ink);
-  background: #fff;
-  font-size: 1.15rem;
+  color: #fff;
+  background: var(--ink);
+  font-size: 1rem;
   place-items: center;
-  transition: transform 180ms ease;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.hero-practice-entry:hover .hero-practice-action {
+  color: var(--blue);
+  background: #fff;
+  transform: translateY(-1px);
 }
 
 .hero-practice-entry:hover .hero-practice-arrow {
+  color: #fff;
+  background: var(--blue);
   transform: translateX(4px);
 }
 
@@ -1723,25 +1783,46 @@ button:focus-visible {
   }
 
   .hero-practice-entry {
-    min-height: 94px;
+    min-height: 0;
     margin-top: 14px;
     padding: 18px;
+    grid-template-columns: auto minmax(0, 1fr);
     border-radius: 18px;
   }
 
+  .hero-practice-mark {
+    width: 49px;
+    height: 49px;
+    border-radius: 14px;
+    font-size: 1.18rem;
+  }
+
   .hero-practice-copy strong {
-    font-size: 1.08rem;
+    font-size: 1.3rem;
   }
 
   .hero-practice-note {
-    font-size: 0.7rem;
-    line-height: 1.45;
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  .hero-practice-meta {
+    font-size: 0.58rem;
+  }
+
+  .hero-practice-action {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 2px;
+    padding-left: 16px;
+    grid-column: 1 / -1;
+    justify-content: space-between;
   }
 
   .hero-practice-arrow {
-    width: 38px;
-    height: 38px;
-    flex-basis: 38px;
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
   }
 
   .button {

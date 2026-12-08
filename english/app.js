@@ -29,39 +29,38 @@
 
   const sampleTasks = [
     {
-      id: "sample-apples",
-      prompt: "我喜欢每天早上吃新鲜的苹果。",
-      reference: "I like to eat fresh apples every morning.",
-      hints: ["like to ...", "every morning"],
+      id: "sample-oranges",
+      prompt: "我每天晚上喜欢吃橘子。",
+      reference: "I like to eat oranges every evening.",
+      hints: ["oranges", "every evening"],
       level: "basic",
       source: "sample"
     },
     {
-      id: "sample-camera",
-      prompt: "他花了一个下午才找到摄像头连接失败的原因。",
-      reference:
-        "It took him an afternoon to find out why the camera connection failed.",
-      hints: ["It took him ... to ...", "connection"],
-      level: "basic",
-      source: "sample"
-    },
-    {
-      id: "sample-stable",
+      id: "sample-ai",
       prompt:
-        "真正的困难不是让设备运行起来，而是让它在不同环境中保持稳定。",
+        "人工智能正在改变我们的工作方式，因此持续学习新技能比以往任何时候都更加重要。",
       reference:
-        "The real challenge is not getting the device to work, but keeping it stable in different environments.",
-      hints: ["not ..., but ...", "keep it stable"],
+        "Artificial intelligence is changing the way we work, making it more important than ever to keep learning new skills.",
+      hints: ["Artificial intelligence", "more important than ever"],
       level: "advanced",
       source: "sample"
     },
     {
-      id: "sample-river",
+      id: "sample-festival",
       prompt:
-        "如果明天天气好，我们打算去河边散步，顺便测试新做的设备。",
+        "春节是中国最重要的传统节日，家人通常会团聚在一起庆祝新年的到来。",
       reference:
-        "If the weather is good tomorrow, we plan to take a walk by the river and test the new device.",
-      hints: ["If ...", "take a walk"],
+        "The Spring Festival is China's most important traditional holiday, when families usually get together to celebrate the arrival of the new year.",
+      hints: ["Spring Festival", "get together"],
+      level: "advanced",
+      source: "sample"
+    },
+    {
+      id: "sample-quote",
+      prompt: "在未来你也许会希望自己今天就开始。",
+      reference: "In the future, you may wish you had started today.",
+      hints: ["wish you had started", "in the future"],
       level: "advanced",
       source: "sample"
     }
