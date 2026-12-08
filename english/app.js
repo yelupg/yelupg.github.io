@@ -751,10 +751,9 @@
 
       setFeedbackTag(elements.historyMeaningTag, meaning[0], meaning[1]);
       setFeedbackTag(elements.historyNaturalTag, natural[0], natural[1]);
-      elements.historyCorrectedBlock.hidden = Boolean(reference);
-      elements.historyCorrected.textContent = reference
-        ? ""
-        : grade.corrected || "保持当前表达即可。";
+      elements.historyCorrectedBlock.hidden = false;
+      elements.historyCorrected.textContent =
+        grade.corrected || "保持当前表达即可。";
       elements.historyExplanation.textContent = grade.explanation || "";
 
       (grade.grammarIssues || []).forEach((issue) => {
@@ -905,12 +904,9 @@
     elements.aiFeedback.hidden = false;
     setFeedbackTag(elements.meaningTag, meaning[0], meaning[1]);
     setFeedbackTag(elements.naturalTag, natural[0], natural[1]);
-    const task = currentTask();
-    const showCorrected = !(task && task.reference);
-    elements.aiCorrectedBlock.hidden = !showCorrected;
-    elements.aiCorrected.textContent = showCorrected
-      ? grade.corrected || "保持当前表达即可。"
-      : "";
+    elements.aiCorrectedBlock.hidden = false;
+    elements.aiCorrected.textContent =
+      grade.corrected || "保持当前表达即可。";
 
     const issueFragment = document.createDocumentFragment();
     grade.grammarIssues.forEach((issue) => {
