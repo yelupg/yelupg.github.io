@@ -1199,10 +1199,6 @@ button {
 }
 
 @media (max-width: 430px) {
-  .practice-topbar .brand-name {
-    display: none;
-  }
-
   .practice-topbar .main-nav {
     gap: 17px;
   }
