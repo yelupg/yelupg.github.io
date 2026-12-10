@@ -9,10 +9,10 @@
   <meta name="translation-lab-api"
     content="https://yelupg-tion-lab-vbfrfegkmi.cn-hangzhou.fcapp.run" />
   <link rel="icon" type="image/png" href="../favicon.png" />
-  <link rel="stylesheet" href="../styles.css?v=apple-57" />
-  <link rel="stylesheet" href="practice.css?v=apple-57" />
-  <script src="app.js?v=apple-57" defer></script>
-  <script src="sync.js?v=apple-57" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=apple-58" />
+  <link rel="stylesheet" href="practice.css?v=apple-58" />
+  <script src="app.js?v=apple-58" defer></script>
+  <script src="sync.js?v=apple-58" defer></script>
   <title>译练室</title>
 </head>
 
@@ -314,6 +314,17 @@
             <button class="practice-button practice-button-primary" id="restoreSyncCode" type="button">
               恢复并重新载入
             </button>
+          </div>
+          <div class="sync-confirm" id="syncConfirmPanel" hidden>
+            <p id="syncConfirmText"></p>
+            <div class="sync-actions">
+              <button class="practice-button practice-button-primary" id="confirmSyncRestore" type="button">
+                确认覆盖并恢复
+              </button>
+              <button class="practice-button practice-button-quiet" id="cancelSyncRestore" type="button">
+                取消
+              </button>
+            </div>
           </div>
           <p class="sync-status" id="syncRestoreStatus" role="status" aria-live="polite"></p>
         </section>

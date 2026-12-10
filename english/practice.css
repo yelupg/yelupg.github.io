@@ -1056,11 +1056,33 @@ button {
   gap: 8px;
 }
 
+.sync-confirm {
+  padding: 12px 14px;
+  border-left: 3px solid #8d939b;
+  border-radius: 0 10px 10px 0;
+  background: #f3f4f5;
+}
+
+.sync-confirm[hidden] {
+  display: none;
+}
+
+.sync-confirm p {
+  margin: 0 0 10px;
+  color: var(--lab-ink);
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
 .sync-actions .practice-button {
   width: auto;
   min-height: 40px;
   padding: 0 14px;
   font-size: 0.74rem;
+}
+
+.sync-actions .practice-button[hidden] {
+  display: none;
 }
 
 .sync-status {

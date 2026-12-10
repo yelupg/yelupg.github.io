@@ -14,6 +14,10 @@
     generate: document.querySelector("#generateSyncCode"),
     copy: document.querySelector("#copySyncCode"),
     restore: document.querySelector("#restoreSyncCode"),
+    confirmPanel: document.querySelector("#syncConfirmPanel"),
+    confirmText: document.querySelector("#syncConfirmText"),
+    confirmRestore: document.querySelector("#confirmSyncRestore"),
+    cancelRestore: document.querySelector("#cancelSyncRestore"),
     output: document.querySelector("#syncCodeOutput"),
     input: document.querySelector("#syncCodeInput"),
     generateStatus: document.querySelector("#syncGenerateStatus"),
@@ -22,6 +26,8 @@
 
   if (!elements.open || !elements.dialog) return;
 
+  let pendingRestore = null;
+
   function setStatus(element, message, kind = "") {
     element.textContent = message;
     element.classList.toggle("is-error", kind === "error");
@@ -29,6 +35,7 @@
   }
 
   function openDialog() {
+    resetRestoreConfirmation();
     setStatus(elements.generateStatus, "");
     setStatus(elements.restoreStatus, "");
     if (typeof elements.dialog.showModal === "function") {
@@ -40,8 +47,16 @@
   }
 
   function closeDialog() {
+    resetRestoreConfirmation();
     if (elements.dialog.open) elements.dialog.close();
     else elements.dialog.removeAttribute("open");
+  }
+
+  function resetRestoreConfirmation() {
+    pendingRestore = null;
+    elements.confirmPanel.hidden = true;
+    elements.restore.hidden = false;
+    elements.confirmRestore.disabled = false;
   }
 
   function validateState(candidate) {
@@ -215,19 +230,13 @@
     try {
       const payload = await decodeCode(code);
       const summary = validateState(payload.state);
-      const confirmed = window.confirm(
-        `同步码中有 ${summary.taskCount} 句练习和 ${summary.historyCount} 条历史记录。\n\n恢复后会覆盖当前设备上的练习数据，是否继续？`
-      );
-      if (!confirmed) {
-        setStatus(elements.restoreStatus, "已取消恢复");
-        return;
-      }
-
-      const previous = localStorage.getItem(STORAGE_KEY);
-      if (previous) localStorage.setItem(BACKUP_KEY, previous);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload.state));
-      setStatus(elements.restoreStatus, "恢复成功，正在重新载入...", "success");
-      window.setTimeout(() => window.location.reload(), 180);
+      pendingRestore = payload;
+      elements.restore.hidden = true;
+      elements.confirmPanel.hidden = false;
+      elements.confirmText.textContent =
+        `同步码中有 ${summary.taskCount} 句练习和 ${summary.historyCount} 条历史记录。` +
+        "继续会覆盖当前设备上的练习数据。";
+      setStatus(elements.restoreStatus, "请确认是否覆盖当前设备");
     } catch (error) {
       setStatus(elements.restoreStatus, error.message, "error");
     } finally {
@@ -237,11 +246,39 @@
     }
   }
 
+  function confirmRestore() {
+    if (!pendingRestore) return;
+
+    elements.confirmRestore.disabled = true;
+    setStatus(elements.restoreStatus, "正在恢复...");
+    try {
+      const previous = localStorage.getItem(STORAGE_KEY);
+      if (previous) localStorage.setItem(BACKUP_KEY, previous);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(pendingRestore.state));
+      setStatus(elements.restoreStatus, "恢复成功，正在重新载入...", "success");
+      window.setTimeout(() => window.location.reload(), 180);
+    } catch (error) {
+      elements.confirmRestore.disabled = false;
+      setStatus(elements.restoreStatus, error.message, "error");
+    }
+  }
+
+  function cancelRestore() {
+    resetRestoreConfirmation();
+    setStatus(elements.restoreStatus, "已取消恢复");
+  }
+
   elements.open.addEventListener("click", openDialog);
   elements.close.addEventListener("click", closeDialog);
   elements.generate.addEventListener("click", generateSyncCode);
   elements.copy.addEventListener("click", copySyncCode);
   elements.restore.addEventListener("click", restoreSyncCode);
+  elements.confirmRestore.addEventListener("click", confirmRestore);
+  elements.cancelRestore.addEventListener("click", cancelRestore);
+  elements.input.addEventListener("input", () => {
+    if (pendingRestore) resetRestoreConfirmation();
+    setStatus(elements.restoreStatus, "");
+  });
   elements.dialog.addEventListener("click", (event) => {
     if (event.target === elements.dialog) closeDialog();
   });
