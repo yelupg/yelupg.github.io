@@ -78,6 +78,7 @@
       height: 100%;
       min-height: 100svh;
       overflow: hidden;
+      cursor: pointer;
       background:
         radial-gradient(circle at 50% 38%, rgba(255, 249, 247, 0.88), transparent 35%),
         radial-gradient(circle at 50% 100%, rgba(190, 104, 125, 0.2), transparent 44%),
@@ -215,42 +216,118 @@
       box-shadow: none;
       -webkit-mask-image: radial-gradient(ellipse at center, #000 58%, rgba(0, 0, 0, 0.9) 78%, transparent 100%);
       mask-image: radial-gradient(ellipse at center, #000 58%, rgba(0, 0, 0, 0.9) 78%, transparent 100%);
+      pointer-events: auto;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-drag: none;
+      touch-action: manipulation;
+      --rot: 0deg;
+      --float-x: 2px;
+      --float-y: -6px;
+      --float-rot: 1deg;
+      --float-duration: 7.6s;
+      --float-delay: 0s;
+      transform: translate3d(0, 0, 0) rotate(var(--rot));
+      animation: photo-float var(--float-duration) ease-in-out var(--float-delay) infinite;
+      scale: 1;
+      transition:
+        scale 180ms ease,
+        filter 180ms ease;
+      will-change: transform;
+    }
+
+    .photo-layer img.is-tapped {
+      scale: 1.13;
+      filter: brightness(1.08) saturate(1.06);
+    }
+
+    @keyframes photo-float {
+      0%,
+      100% {
+        transform: translate3d(0, 0, 0) rotate(var(--rot));
+      }
+      50% {
+        transform:
+          translate3d(var(--float-x), var(--float-y), 0)
+          rotate(calc(var(--rot) + var(--float-rot)));
+      }
+    }
+
+    .photo-stack-right {
+      position: absolute;
+      top: 15%;
+      right: max(10px, env(safe-area-inset-right));
+      bottom: 7%;
+      display: flex;
+      width: 96px;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .photo-layer .photo-stack-right img {
+      position: relative;
+      inset: auto;
+      flex: 0 1 auto;
+      min-height: 0;
     }
 
     .photo-layer .photo-gaze {
       top: 31%;
       left: max(12px, env(safe-area-inset-left));
-      transform: rotate(-4deg);
+      --rot: -4deg;
+      --float-x: 2px;
+      --float-y: -7px;
+      --float-rot: -1.2deg;
+      --float-duration: 7.4s;
+      --float-delay: 0.2s;
     }
 
     .photo-layer .photo-shop {
-      top: 16%;
-      right: max(14px, env(safe-area-inset-right));
       width: 86px;
-      transform: rotate(2.5deg);
+      --rot: 2.5deg;
+      --float-x: -2px;
+      --float-y: -6px;
+      --float-rot: 1deg;
+      --float-duration: 8.1s;
+      --float-delay: 0.9s;
     }
 
     .photo-layer .photo-tears {
       bottom: 13%;
       left: max(18px, env(safe-area-inset-left));
       width: 70px;
-      transform: rotate(1.5deg);
+      --rot: 1.5deg;
+      --float-x: 2px;
+      --float-y: -8px;
+      --float-rot: 1.3deg;
+      --float-duration: 7.8s;
+      --float-delay: 0.5s;
     }
 
     .photo-layer .photo-poster {
-      top: 37%;
-      right: max(10px, env(safe-area-inset-right));
       width: 92px;
       opacity: 0.56;
-      transform: rotate(-2deg);
+      margin-right: 3px;
+      --rot: -2deg;
+      --float-x: -2px;
+      --float-y: -4px;
+      --float-rot: -0.7deg;
+      --float-duration: 9.2s;
+      --float-delay: 1.3s;
     }
 
     .photo-layer .photo-live {
-      top: 58%;
-      right: max(12px, env(safe-area-inset-right));
       width: 84px;
       opacity: 0.7;
-      transform: rotate(1.5deg);
+      --rot: 1.5deg;
+      --float-x: 2px;
+      --float-y: 5px;
+      --float-rot: 1.1deg;
+      --float-duration: 7.1s;
+      --float-delay: 0.7s;
     }
 
     .photo-layer .photo-dog {
@@ -258,15 +335,24 @@
       left: max(10px, env(safe-area-inset-left));
       width: 76px;
       opacity: 0.7;
-      transform: rotate(2.5deg);
+      --rot: 2.5deg;
+      --float-x: 2px;
+      --float-y: -7px;
+      --float-rot: 1deg;
+      --float-duration: 8.5s;
+      --float-delay: 1.6s;
     }
 
     .photo-layer .photo-bunny {
-      bottom: 7%;
-      right: max(12px, env(safe-area-inset-right));
       width: 66px;
       opacity: 0.68;
-      transform: rotate(-3deg);
+      margin-right: 12px;
+      --rot: -3deg;
+      --float-x: -2px;
+      --float-y: -6px;
+      --float-rot: -1.2deg;
+      --float-duration: 7.7s;
+      --float-delay: 2s;
     }
 
     .edge {
@@ -336,14 +422,20 @@
         width: 112px;
       }
 
+      .photo-stack-right {
+        top: 14%;
+        right: max(34px, env(safe-area-inset-right));
+        bottom: 7%;
+        width: 118px;
+        gap: 16px;
+      }
+
       .photo-layer .photo-gaze {
         top: 31%;
         left: max(34px, env(safe-area-inset-left));
       }
 
       .photo-layer .photo-shop {
-        top: 16%;
-        right: max(36px, env(safe-area-inset-right));
         width: 108px;
       }
 
@@ -354,14 +446,11 @@
       }
 
       .photo-layer .photo-poster {
-        top: 34%;
-        right: max(36px, env(safe-area-inset-right));
         width: 105px;
+        margin-right: 4px;
       }
 
       .photo-layer .photo-live {
-        top: 64%;
-        right: max(40px, env(safe-area-inset-right));
         width: 96px;
       }
 
@@ -372,9 +461,8 @@
       }
 
       .photo-layer .photo-bunny {
-        bottom: 7%;
-        right: max(46px, env(safe-area-inset-right));
         width: 84px;
+        margin-right: 14px;
       }
 
       .edge {
@@ -427,12 +515,14 @@
 
     <div class="photo-layer" aria-hidden="true">
       <img class="photo-gaze" src="assets/rosy-1.png" alt="">
-      <img class="photo-shop" src="assets/rosy-2.png" alt="">
       <img class="photo-tears" src="assets/rosy-3.png" alt="">
-      <img class="photo-poster" src="assets/rosy-4.jpg" alt="">
-      <img class="photo-live" src="assets/rosy-7.png" alt="">
       <img class="photo-dog" src="assets/rosy-5.png" alt="">
-      <img class="photo-bunny" src="assets/rosy-6.png" alt="">
+      <div class="photo-stack-right">
+        <img class="photo-shop" src="assets/rosy-2.png" alt="">
+        <img class="photo-poster" src="assets/rosy-4.jpg" alt="">
+        <img class="photo-live" src="assets/rosy-7.png" alt="">
+        <img class="photo-bunny" src="assets/rosy-6.png" alt="">
+      </div>
     </div>
 
     <h1 class="side-title" aria-label="圣诞快乐">
@@ -445,11 +535,9 @@
 
     <div class="edge edge-brand">
       <span>Christmas · 2026</span>
-      <span class="divider" aria-hidden="true"></span>
-      <span class="creator">yelupg</span>
     </div>
     <p class="edge edge-bottom-left">世界以痛吻我，我便纳之以尼</p>
-    <p class="edge edge-bottom-right">For Yi</p>
+    <p class="edge edge-bottom-right">For Zzy</p>
   </main>
 
   <!--
@@ -520,9 +608,23 @@
       };
       let animationFrame = 0;
       let startTime = 0;
+      let lastFrameTime = 0;
+      let pulsePhase = 0;
+      let tapBoost = 0;
+      let lastPointerAt = 0;
+      let comboCount = 0;
+      let particles = [];
+      let ripples = [];
       let fpsFrameCount = 0;
       let fpsWindowStart = 0;
       const measureFps = params.get("fps") === "1";
+      const stage = document.querySelector(".stage");
+      const sparkPalette = [
+        [158, 66, 91],
+        [164, 106, 57],
+        [205, 130, 104],
+        [255, 246, 232]
+      ];
 
       function project(theta, offset, factor) {
         const x = theta * factor * Math.cos(theta + offset);
@@ -563,6 +665,54 @@
           value = (value * 1664525 + 1013904223) >>> 0;
           return value / 4294967296;
         };
+      }
+
+      function randomBetween(min, max) {
+        return min + Math.random() * (max - min);
+      }
+
+      function easeOutCubic(value) {
+        return 1 - Math.pow(1 - value, 3);
+      }
+
+      function spawnRipple(x, y, delay = 0, scale = 1) {
+        ripples.push({
+          x,
+          y,
+          age: delay,
+          duration: randomBetween(0.58, 0.84),
+          maxRadius: randomBetween(48, 86) * scale,
+          rgb: sparkPalette[Math.floor(Math.random() * 3)]
+        });
+      }
+
+      function spawnTapBurst(x, y, count = 14, strength = 1) {
+        spawnRipple(x, y, 0, strength);
+        spawnRipple(x, y, -0.07, 0.72 * strength);
+
+        for (let index = 0; index < count; index += 1) {
+          const angle = Math.random() * TAU;
+          const speed = randomBetween(32, 128) * strength;
+          const life = randomBetween(0.62, 1.24);
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - randomBetween(4, 32),
+            gravity: randomBetween(48, 92),
+            drag: randomBetween(0.84, 0.93),
+            life,
+            maxLife: life,
+            size: randomBetween(1.2, 3.2) * strength,
+            rotation: randomBetween(0, TAU),
+            spin: randomBetween(-5, 5),
+            kind: Math.random() > 0.72 ? "star" : "dot",
+            rgb: sparkPalette[Math.floor(Math.random() * sparkPalette.length)]
+          });
+        }
+
+        if (particles.length > 260) particles = particles.slice(-260);
+        tapBoost = Math.min(2.1, tapBoost + 0.55 * strength);
       }
 
       function rebuild() {
@@ -667,10 +817,11 @@
         }
       }
 
-      function drawPulse(target, time) {
-        const head = (time * 0.22) % 1;
+      function drawPulse(target, phase, boost = 0) {
+        const head = phase;
         const tailStart = Math.max(0, head - 0.18);
         const envelope = Math.min(1, head * 10, (1 - head) * 10);
+        const energy = 1 + boost * 0.55;
         target.clearRect(0, 0, width, height);
         target.save();
         target.globalCompositeOperation = "source-over";
@@ -687,26 +838,108 @@
           traceSegmentRange(target, spiral.segments, start, end);
           target.strokeStyle = `rgb(${r} ${g} ${b})`;
 
-          target.globalAlpha = 0.045 * envelope;
-          target.lineWidth = 7;
+          target.globalAlpha = Math.min(1, 0.045 * envelope * energy);
+          target.lineWidth = 7 + boost * 2.2;
           target.stroke();
 
-          target.globalAlpha = 0.13 * envelope;
-          target.lineWidth = 3.5;
+          target.globalAlpha = Math.min(1, 0.13 * envelope * (1 + boost * 0.4));
+          target.lineWidth = 3.5 + boost * 0.9;
           target.stroke();
 
-          target.globalAlpha = 0.72 * envelope;
-          target.lineWidth = 1.8;
+          target.globalAlpha = Math.min(1, 0.72 * envelope * (1 + boost * 0.35));
+          target.lineWidth = 1.8 + boost * 0.35;
           target.stroke();
 
           const glint = project(head, spiral.offset, spiral.factor);
           target.beginPath();
-          target.arc(glint.x, glint.y, 2, 0, TAU);
-          target.globalAlpha = 0.85 * envelope;
+          target.arc(glint.x, glint.y, 2 + boost * 0.55, 0, TAU);
+          target.globalAlpha = Math.min(1, 0.85 * envelope * (1 + boost * 0.15));
           target.fillStyle = `rgb(${r} ${g} ${b})`;
           target.fill();
         }
         target.restore();
+      }
+
+      function drawTapEffects(target, deltaTime, boost) {
+        for (let index = ripples.length - 1; index >= 0; index -= 1) {
+          const ripple = ripples[index];
+          ripple.age += deltaTime;
+          if (ripple.age < 0) continue;
+          const progress = ripple.age / ripple.duration;
+          if (progress >= 1) {
+            ripples.splice(index, 1);
+            continue;
+          }
+          const [r, g, b] = ripple.rgb;
+          target.beginPath();
+          target.arc(
+            ripple.x,
+            ripple.y,
+            Math.max(0.1, easeOutCubic(progress) * ripple.maxRadius),
+            0,
+            TAU
+          );
+          target.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(1 - progress) * (1 - progress) * 0.58})`;
+          target.lineWidth = 1.8 - progress * 0.9;
+          target.stroke();
+        }
+
+        for (let index = particles.length - 1; index >= 0; index -= 1) {
+          const particle = particles[index];
+          particle.life -= deltaTime;
+          if (particle.life <= 0) {
+            particles.splice(index, 1);
+            continue;
+          }
+          const damping = Math.pow(particle.drag, deltaTime * 60);
+          particle.vx *= damping;
+          particle.vy = particle.vy * damping + particle.gravity * deltaTime;
+          particle.x += particle.vx * deltaTime;
+          particle.y += particle.vy * deltaTime;
+          particle.rotation += particle.spin * deltaTime;
+
+          const alpha = Math.min(1, particle.life / 0.34);
+          const [r, g, b] = particle.rgb;
+          target.save();
+          target.globalAlpha = alpha;
+          target.translate(particle.x, particle.y);
+          target.rotate(particle.rotation);
+          target.fillStyle = `rgb(${r} ${g} ${b})`;
+          target.shadowColor = `rgba(${r}, ${g}, ${b}, 0.72)`;
+          target.shadowBlur = particle.kind === "star" ? 9 : 6;
+          target.beginPath();
+          if (particle.kind === "star") {
+            for (let point = 0; point < 8; point += 1) {
+              const radius = point % 2 === 0 ? particle.size * 1.85 : particle.size * 0.46;
+              const angle = (point * Math.PI) / 4;
+              const x = Math.cos(angle) * radius;
+              const y = Math.sin(angle) * radius;
+              if (point === 0) target.moveTo(x, y);
+              else target.lineTo(x, y);
+            }
+            target.closePath();
+          } else {
+            target.arc(0, 0, particle.size, 0, TAU);
+          }
+          target.fill();
+          target.restore();
+        }
+
+        if (boost > 0.025) {
+          const x = treeGeometry.centerX;
+          const y = treeGeometry.top;
+          const radius = Math.max(24, Math.min(94, boost * 42));
+          const glow = target.createRadialGradient(x, y, 0, x, y, radius);
+          glow.addColorStop(0, `rgba(255, 246, 232, ${Math.min(0.76, boost * 0.42)})`);
+          glow.addColorStop(0.28, `rgba(231, 153, 127, ${Math.min(0.42, boost * 0.23)})`);
+          glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+          target.save();
+          target.fillStyle = glow;
+          target.beginPath();
+          target.arc(x, y, radius, 0, TAU);
+          target.fill();
+          target.restore();
+        }
       }
 
       function drawTopStar(target) {
@@ -743,9 +976,16 @@
 
       function render(now) {
         if (!startTime) startTime = now;
-        const time = (now - startTime) / 1000;
+        const deltaTime = lastFrameTime
+          ? Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000))
+          : 1 / 60;
+        lastFrameTime = now;
+        tapBoost *= Math.exp(-deltaTime * 1.7);
+        if (tapBoost < 0.005) tapBoost = 0;
+        pulsePhase = (pulsePhase + deltaTime * (0.22 + tapBoost * 0.34)) % 1;
         motionCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawPulse(motionCtx, time);
+        drawPulse(motionCtx, pulsePhase, tapBoost);
+        drawTapEffects(motionCtx, deltaTime, tapBoost);
 
         if (measureFps) {
           if (!fpsWindowStart) fpsWindowStart = now;
@@ -764,6 +1004,13 @@
         window.cancelAnimationFrame(animationFrame);
         rebuild();
         startTime = 0;
+        lastFrameTime = 0;
+        pulsePhase = 0;
+        tapBoost = 0;
+        lastPointerAt = 0;
+        comboCount = 0;
+        particles.length = 0;
+        ripples.length = 0;
         fpsFrameCount = 0;
         fpsWindowStart = 0;
         delete document.documentElement.dataset.fps;
@@ -773,6 +1020,46 @@
           animationFrame = window.requestAnimationFrame(render);
         }
       }
+
+      stage.addEventListener(
+        "pointerdown",
+        (event) => {
+          if ((event.pointerType === "mouse" && event.button !== 0) || reduceMotion) return;
+          const rect = motionCanvas.getBoundingClientRect();
+          const x = Math.max(0, Math.min(width, event.clientX - rect.left));
+          const y = Math.max(0, Math.min(height, event.clientY - rect.top));
+          const now = performance.now();
+          comboCount = now - lastPointerAt < 900 ? comboCount + 1 : 1;
+          lastPointerAt = now;
+
+          const photo =
+            event.target instanceof Element
+              ? event.target.closest(".photo-layer img")
+              : null;
+          const count = (photo ? 20 : 14) + Math.min(comboCount - 1, 5) * 2;
+          spawnTapBurst(x, y, count, photo ? 1.15 : 1);
+
+          if (photo) {
+            photo.classList.remove("is-tapped");
+            void photo.offsetWidth;
+            photo.classList.add("is-tapped");
+            window.setTimeout(() => photo.classList.remove("is-tapped"), 650);
+          }
+
+          if (comboCount > 0 && comboCount % 5 === 0) {
+            for (let index = 0; index < 4; index += 1) {
+              spawnTapBurst(
+                treeGeometry.centerX + randomBetween(-1, 1) * treeGeometry.radius * 0.9,
+                treeGeometry.top + randomBetween(0.12, 0.78) * treeGeometry.height,
+                12,
+                0.9
+              );
+            }
+            tapBoost = Math.min(2.4, tapBoost + 0.5);
+          }
+        },
+        { passive: true }
+      );
 
       window.addEventListener("resize", startRendering, { passive: true });
       window.addEventListener("orientationchange", startRendering, { passive: true });
