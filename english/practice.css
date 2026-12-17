@@ -13,20 +13,20 @@
 }
 
 html[data-lab-theme="violet"] {
-  --page: #e6d2ff;
+  --page: #ddc6ff;
   --lab-page-bg:
-    linear-gradient(rgb(255 255 255 / 28%), rgb(255 255 255 / 3%) 420px),
-    linear-gradient(145deg, #e6d2ff 0%, #efdeff 48%, #dcc2ff 100%);
-  --lab-topbar-bg: rgb(235 221 255 / 86%);
+    linear-gradient(rgb(255 255 255 / 16%), rgb(255 255 255 / 1%) 380px),
+    linear-gradient(135deg, #d4bcff 0%, #ead8ff 38%, #ccb0f8 72%, #e0c7ff 100%);
+  --lab-topbar-bg: rgb(230 213 255 / 86%);
   --active-theme-color: #875dd3;
 }
 
 html[data-lab-theme="orange"] {
-  --page: #ffdfc4;
+  --page: #f8d6b5;
   --lab-page-bg:
-    linear-gradient(rgb(255 255 255 / 30%), rgb(255 255 255 / 4%) 420px),
-    linear-gradient(145deg, #ffe3ce 0%, #ffe9d8 48%, #ffd7b4 100%);
-  --lab-topbar-bg: rgb(255 235 219 / 86%);
+    linear-gradient(rgb(255 255 255 / 18%), rgb(255 255 255 / 1%) 380px),
+    linear-gradient(135deg, #f8dfc1 0%, #ffd4aa 38%, #f2dab7 72%, #ffc896 100%);
+  --lab-topbar-bg: rgb(255 228 207 / 86%);
   --active-theme-color: #e99545;
 }
 
@@ -74,16 +74,17 @@ button {
 
 .theme-toggle {
   display: inline-flex;
-  min-height: 28px;
-  padding: 0 10px;
+  min-height: 36px;
+  padding: 0 14px;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   border: 1px solid rgb(0 0 0 / 12%);
   border-radius: 999px;
   color: var(--lab-ink);
   background: rgb(255 255 255 / 58%);
   cursor: pointer;
-  font-size: 0.68rem;
+  font-size: 0.78rem;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   transition:
@@ -104,9 +105,9 @@ button {
 }
 
 .theme-dot {
-  width: 10px;
-  height: 10px;
-  flex: 0 0 10px;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
   border: 1px solid rgb(0 0 0 / 13%);
   border-radius: 50%;
   background: var(--active-theme-color);
@@ -177,11 +178,11 @@ button {
 }
 
 .theme-swatch.is-violet {
-  background: #e6d2ff;
+  background: linear-gradient(135deg, #d4bcff 0%, #ead8ff 40%, #ccb0f8 100%);
 }
 
 .theme-swatch.is-orange {
-  background: #ffdfc4;
+  background: linear-gradient(135deg, #f8dfc1 0%, #ffd4aa 40%, #f2dab7 72%, #ffc896 100%);
 }
 
 .theme-swatch.is-pink {
@@ -194,9 +195,10 @@ button {
   }
 
   .theme-toggle {
-    min-height: 26px;
-    padding: 0 8px;
-    font-size: 0.64rem;
+    min-height: 34px;
+    padding: 0 12px;
+    gap: 7px;
+    font-size: 0.74rem;
   }
 
   .theme-panel {

@@ -4,9 +4,9 @@
   const STORAGE_KEY = "yelupg.translation-lab.theme";
   const themes = {
     white: { label: "默认白", color: "#eef0f2" },
-    violet: { label: "活力紫", color: "#e6d2ff" },
-    orange: { label: "温柔橙", color: "#ffdfc4" },
-    pink: { label: "柔粉", color: "#ffc2d4" }
+    violet: { label: "蓝莓紫", color: "#ddc6ff" },
+    orange: { label: "香槟橙", color: "#f8d6b5" },
+    pink: { label: "果冻粉", color: "#ffc2d4" }
   };
 
   const root = document.documentElement;
