@@ -2241,22 +2241,29 @@ button:focus-visible {
 
 /* TEMP MEMORIAL: remove this block together with the memorial HTML section. */
 .memorial-section {
-  padding: 104px 0;
+  padding: clamp(76px, 7vw, 112px) 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   background: #eef0f3;
 }
 
+.memorial-section > .wrap {
+  width: min(1280px, calc(100% - 64px));
+}
+
 .memorial-layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
   align-items: center;
-  gap: 72px;
+  gap: clamp(52px, 5vw, 88px);
 }
 
 .memorial-figure {
   position: sticky;
   top: 92px;
+  width: 100%;
+  max-width: 420px;
+  justify-self: end;
   margin: 0;
 }
 
@@ -2277,18 +2284,19 @@ button:focus-visible {
   margin-top: 12px;
   color: var(--muted);
   font-family: "JetBrains Mono", monospace;
-  font-size: 0.62rem;
+  font-size: clamp(0.72rem, 0.78vw, 0.82rem);
+  line-height: 1.55;
 }
 
 .memorial-copy {
-  max-width: 680px;
+  max-width: 760px;
 }
 
 .memorial-kicker {
   margin: 0;
   color: #8c2e35;
   font-family: "Space Grotesk", "SFProDisplay-Regular", sans-serif;
-  font-size: 1rem;
+  font-size: clamp(1.1rem, 1.15vw, 1.35rem);
   font-weight: 700;
   line-height: 1.35;
   text-wrap: balance;
@@ -2299,13 +2307,13 @@ button:focus-visible {
   margin: 18px 0 0;
   color: #45484d;
   font-family: "JetBrains Mono", monospace;
-  font-size: 0.78rem;
+  font-size: clamp(0.86rem, 0.9vw, 1rem);
   font-weight: 600;
 }
 
 .memorial-lyrics-wrap {
-  margin-top: 32px;
-  padding-top: 18px;
+  margin-top: 36px;
+  padding-top: 22px;
   border-top: 1px solid #cfd3d8;
 }
 
@@ -2326,11 +2334,11 @@ button:focus-visible {
 
 .memorial-lyrics p {
   margin: 0;
-  padding: 7px 0;
+  padding: 9px 0;
   border-bottom: 1px solid rgb(29 29 31 / 8%);
   color: #5a5e64;
-  font-size: 0.82rem;
-  line-height: 1.5;
+  font-size: clamp(0.96rem, 1.05vw, 1.15rem);
+  line-height: 1.62;
 }
 
 .memorial-lyric-lead {
@@ -2339,18 +2347,22 @@ button:focus-visible {
 }
 
 .memorial-closing {
-  margin: 34px 0 0;
-  padding: 4px 0 4px 16px;
+  margin: 38px 0 0;
+  padding: 5px 0 5px 18px;
   border-left: 3px solid #8c2e35;
   color: #3f4248;
-  font-size: 0.9rem;
+  font-size: clamp(1.05rem, 1.2vw, 1.32rem);
   font-weight: 600;
-  line-height: 1.7;
+  line-height: 1.68;
 }
 
 @media (max-width: 820px) {
   .memorial-section {
     padding: 44px 0 48px;
+  }
+
+  .memorial-section > .wrap {
+    width: calc(100% - 48px);
   }
 
   .memorial-layout {
@@ -2446,6 +2458,12 @@ button:focus-visible {
 
   .memorial-lyric-column + .memorial-lyric-column {
     margin-top: 2px;
+  }
+}
+
+@media (max-width: 680px) {
+  .memorial-section > .wrap {
+    width: calc(100% - 32px);
   }
 }
 
