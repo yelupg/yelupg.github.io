@@ -3,23 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f1d7de">
+  <meta name="theme-color" content="#f7f6f2">
   <meta name="description" content="圣诞快乐。">
   <meta property="og:title" content="圣诞快乐">
   <meta property="og:description" content="圣诞快乐。">
   <title>圣诞快乐</title>
   <style>
     :root {
-      --pine-950: #eed3da;
-      --pine-900: #f4e1e5;
-      --pine-800: #e3bcc6;
-      --cream: #4f2a35;
-      --paper: #f5ecd9;
-      --paper-ink: #26372e;
-      --paper-muted: #6d766e;
-      --brass: #9f5d47;
-      --coral: #a94b62;
-      --line: rgba(79, 42, 53, 0.18);
+      --paper: #f7f6f2;
+      --cream: #49363c;
+      --muted: #766d68;
+      --brass: #9b684b;
+      --line: rgba(73, 54, 60, 0.16);
     }
 
     * {
@@ -32,7 +27,7 @@
       height: 100%;
       margin: 0;
       overflow: hidden;
-      background: #ecd0d8;
+      background: #efede7;
     }
 
     body {
@@ -50,8 +45,8 @@
       z-index: 8;
       pointer-events: none;
       content: "";
-      opacity: 0.08;
-      background-image: radial-gradient(rgba(86, 41, 53, 0.34) 0.6px, transparent 0.8px);
+      opacity: 0.075;
+      background-image: radial-gradient(rgba(94, 80, 77, 0.32) 0.58px, transparent 0.8px);
       background-size: 7px 7px;
       mix-blend-mode: multiply;
     }
@@ -63,8 +58,8 @@
       pointer-events: none;
       content: "";
       background:
-        radial-gradient(circle at 50% 36%, transparent 0, transparent 32%, rgba(125, 65, 82, 0.08) 72%, rgba(89, 41, 55, 0.2) 100%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(164, 91, 111, 0.08));
+        radial-gradient(circle at 50% 36%, transparent 0, transparent 44%, rgba(107, 95, 89, 0.055) 76%, rgba(76, 63, 61, 0.14) 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(203, 194, 182, 0.10));
     }
 
     button {
@@ -80,9 +75,9 @@
       overflow: hidden;
       cursor: pointer;
       background:
-        radial-gradient(circle at 50% 38%, rgba(255, 249, 247, 0.88), transparent 35%),
-        radial-gradient(circle at 50% 100%, rgba(190, 104, 125, 0.2), transparent 44%),
-        linear-gradient(180deg, #f9e9ed 0%, #f1d7de 54%, #e8c2cc 100%);
+        radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.94), transparent 37%),
+        radial-gradient(circle at 50% 100%, rgba(199, 191, 181, 0.18), transparent 46%),
+        linear-gradient(180deg, #fdfcf9 0%, #f7f6f2 54%, #eeece6 100%);
       isolation: isolate;
     }
 
@@ -95,14 +90,19 @@
       content: "";
       pointer-events: none;
       transform: translateX(-50%);
-      border: 1px solid rgba(120, 63, 78, 0.08);
+      border: 1px solid rgba(93, 82, 79, 0.065);
       border-radius: 50%;
       box-shadow:
-        0 0 0 7vw rgba(255, 255, 255, 0.12),
-        0 0 0 15vw rgba(151, 79, 98, 0.028);
+        0 0 0 7vw rgba(255, 255, 255, 0.30),
+        0 0 0 15vw rgba(112, 100, 94, 0.022);
+    }
+
+    .stage::after {
+      content: none;
     }
 
     #scene,
+    #particles,
     #motion {
       position: absolute;
       inset: 0;
@@ -115,8 +115,13 @@
       z-index: 1;
     }
 
-    #motion {
+    #particles {
       z-index: 2;
+      pointer-events: none;
+    }
+
+    #motion {
+      z-index: 4;
       pointer-events: none;
     }
 
@@ -124,242 +129,64 @@
       position: absolute;
       bottom: 11%;
       left: 50%;
-      z-index: 3;
+      z-index: 5;
       margin: 0;
-      transform: translateX(-50%);
-      color: rgba(79, 42, 53, 0.86);
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateX(-50%) translateY(12px);
+      color: rgba(77, 49, 59, 0.90);
       font-size: 34px;
       font-weight: 500;
       line-height: 1.15;
       letter-spacing: 0.22em;
       text-align: center;
-      text-shadow: 0 2px 18px rgba(255, 249, 247, 0.74);
+      text-shadow: 0 2px 18px rgba(255, 255, 252, 0.86);
       white-space: nowrap;
       pointer-events: none;
-      animation: title-reveal 900ms cubic-bezier(0.16, 1, 0.3, 1) 350ms both;
-      will-change: transform;
+      transition:
+        opacity 900ms cubic-bezier(0.16, 1, 0.3, 1),
+        filter 900ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform, opacity, filter;
       backface-visibility: hidden;
+    }
+
+    .side-title.is-visible {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateX(-50%) translateY(0);
     }
 
     .side-title span {
       display: inline-block;
-      animation: title-char 3.6s ease-in-out calc(1.2s + var(--char) * 180ms) infinite;
+      animation: title-char 3.6s ease-in-out calc(1.2s + var(--char) * 180ms) infinite paused;
       transform-origin: 50% 82%;
       will-change: transform;
     }
 
-    @keyframes title-reveal {
-      from {
-        opacity: 0;
-        filter: blur(7px);
-        letter-spacing: 0.32em;
-        transform: translateX(-50%) translateY(12px);
-      }
-      to {
-        opacity: 1;
-        filter: blur(0);
-        letter-spacing: 0.22em;
-        transform: translateX(-50%) translateY(0);
-      }
+    .side-title.is-visible span {
+      animation-play-state: running;
     }
 
     @keyframes title-char {
       0%,
       100% {
         transform: translateY(0) rotate(0);
-        text-shadow: 0 2px 18px rgba(255, 249, 247, 0.74);
+        text-shadow: 0 2px 18px rgba(255, 255, 252, 0.86);
       }
       50% {
         transform: translateY(-5px) rotate(-0.8deg);
         text-shadow:
-          0 2px 18px rgba(255, 249, 247, 0.74),
-          0 0 12px rgba(169, 75, 98, 0.18);
+          0 2px 18px rgba(255, 255, 252, 0.86),
+          0 0 12px rgba(154, 75, 96, 0.14);
       }
-    }
-
-    .tree-title {
-      position: absolute;
-      top: max(62px, calc(env(safe-area-inset-top) + 38px));
-      left: 50%;
-      z-index: 3;
-      margin: 0;
-      transform: translateX(-50%);
-      color: rgba(91, 48, 62, 0.74);
-      font-size: 20px;
-      font-weight: 500;
-      line-height: 1.3;
-      letter-spacing: 0.16em;
-      text-align: center;
-      text-shadow: 0 2px 20px rgba(255, 249, 247, 0.7);
-      text-transform: uppercase;
-      white-space: nowrap;
-      pointer-events: none;
-    }
-
-    .photo-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    .photo-layer img {
-      position: absolute;
-      display: block;
-      width: 82px;
-      height: auto;
-      object-fit: cover;
-      opacity: 0.72;
-      mix-blend-mode: normal;
-      border: 0;
-      background: transparent;
-      box-shadow: none;
-      -webkit-mask-image: radial-gradient(ellipse at center, #000 58%, rgba(0, 0, 0, 0.9) 78%, transparent 100%);
-      mask-image: radial-gradient(ellipse at center, #000 58%, rgba(0, 0, 0, 0.9) 78%, transparent 100%);
-      pointer-events: auto;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-drag: none;
-      touch-action: manipulation;
-      --rot: 0deg;
-      --float-x: 2px;
-      --float-y: -6px;
-      --float-rot: 1deg;
-      --float-duration: 7.6s;
-      --float-delay: 0s;
-      transform: translate3d(0, 0, 0) rotate(var(--rot));
-      animation: photo-float var(--float-duration) ease-in-out var(--float-delay) infinite;
-      scale: 1;
-      transition:
-        scale 180ms ease,
-        filter 180ms ease;
-      will-change: transform;
-    }
-
-    .photo-layer img.is-tapped {
-      scale: 1.13;
-      filter: brightness(1.08) saturate(1.06);
-    }
-
-    @keyframes photo-float {
-      0%,
-      100% {
-        transform: translate3d(0, 0, 0) rotate(var(--rot));
-      }
-      50% {
-        transform:
-          translate3d(var(--float-x), var(--float-y), 0)
-          rotate(calc(var(--rot) + var(--float-rot)));
-      }
-    }
-
-    .photo-stack-right {
-      position: absolute;
-      top: 15%;
-      right: max(10px, env(safe-area-inset-right));
-      bottom: 7%;
-      display: flex;
-      width: 96px;
-      flex-direction: column;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
-      pointer-events: none;
-    }
-
-    .photo-layer .photo-stack-right img {
-      position: relative;
-      inset: auto;
-      flex: 0 1 auto;
-      min-height: 0;
-    }
-
-    .photo-layer .photo-gaze {
-      top: 31%;
-      left: max(12px, env(safe-area-inset-left));
-      --rot: -4deg;
-      --float-x: 2px;
-      --float-y: -7px;
-      --float-rot: -1.2deg;
-      --float-duration: 7.4s;
-      --float-delay: 0.2s;
-    }
-
-    .photo-layer .photo-shop {
-      width: 86px;
-      --rot: 2.5deg;
-      --float-x: -2px;
-      --float-y: -6px;
-      --float-rot: 1deg;
-      --float-duration: 8.1s;
-      --float-delay: 0.9s;
-    }
-
-    .photo-layer .photo-tears {
-      bottom: 13%;
-      left: max(18px, env(safe-area-inset-left));
-      width: 70px;
-      --rot: 1.5deg;
-      --float-x: 2px;
-      --float-y: -8px;
-      --float-rot: 1.3deg;
-      --float-duration: 7.8s;
-      --float-delay: 0.5s;
-    }
-
-    .photo-layer .photo-poster {
-      width: 92px;
-      opacity: 0.56;
-      margin-right: 3px;
-      --rot: -2deg;
-      --float-x: -2px;
-      --float-y: -4px;
-      --float-rot: -0.7deg;
-      --float-duration: 9.2s;
-      --float-delay: 1.3s;
-    }
-
-    .photo-layer .photo-live {
-      width: 84px;
-      opacity: 0.7;
-      --rot: 1.5deg;
-      --float-x: 2px;
-      --float-y: 5px;
-      --float-rot: 1.1deg;
-      --float-duration: 7.1s;
-      --float-delay: 0.7s;
-    }
-
-    .photo-layer .photo-dog {
-      top: 52%;
-      left: max(10px, env(safe-area-inset-left));
-      width: 76px;
-      opacity: 0.7;
-      --rot: 2.5deg;
-      --float-x: 2px;
-      --float-y: -7px;
-      --float-rot: 1deg;
-      --float-duration: 8.5s;
-      --float-delay: 1.6s;
-    }
-
-    .photo-layer .photo-bunny {
-      width: 66px;
-      opacity: 0.68;
-      margin-right: 12px;
-      --rot: -3deg;
-      --float-x: -2px;
-      --float-y: -6px;
-      --float-rot: -1.2deg;
-      --float-duration: 7.7s;
-      --float-delay: 2s;
     }
 
     .edge {
       position: absolute;
-      z-index: 3;
+      z-index: 5;
       margin: 0;
-      color: rgba(79, 42, 53, 0.3);
+      color: rgba(79, 58, 64, 0.36);
       font-family: "Gill Sans", "Trebuchet MS", sans-serif;
       font-size: 9px;
       font-weight: 500;
@@ -375,17 +202,17 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      color: rgba(79, 42, 53, 0.48);
+      color: rgba(79, 58, 64, 0.56);
     }
 
     .edge-brand .divider {
       width: 24px;
       height: 1px;
-      background: rgba(139, 76, 91, 0.28);
+      background: rgba(133, 103, 94, 0.26);
     }
 
     .edge-brand .creator {
-      color: rgba(159, 93, 71, 0.68);
+      color: rgba(139, 91, 55, 0.76);
       letter-spacing: 0.08em;
       text-transform: lowercase;
     }
@@ -394,75 +221,29 @@
       bottom: max(24px, env(safe-area-inset-bottom));
       left: max(24px, env(safe-area-inset-left));
       max-width: 46%;
-      color: rgba(79, 42, 53, 0.42);
+      color: rgba(77, 51, 59, 0.76);
       font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
-      font-size: 10px;
+      font-size: 11px;
+      font-weight: 500;
       letter-spacing: 0.1em;
+      text-shadow: 0 1px 10px rgba(255, 255, 252, 0.84);
       text-transform: none;
     }
 
     .edge-bottom-right {
       right: max(24px, env(safe-area-inset-right));
       bottom: max(24px, env(safe-area-inset-bottom));
-      color: rgba(79, 42, 53, 0.3);
+      color: rgba(137, 74, 55, 0.84);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.17em;
+      text-shadow: 0 1px 10px rgba(255, 255, 252, 0.84);
     }
 
     @media (min-width: 700px) {
       .side-title {
         bottom: 10%;
         font-size: 46px;
-      }
-
-      .tree-title {
-        top: max(78px, calc(env(safe-area-inset-top) + 48px));
-        font-size: 30px;
-      }
-
-      .photo-layer img {
-        width: 112px;
-      }
-
-      .photo-stack-right {
-        top: 14%;
-        right: max(34px, env(safe-area-inset-right));
-        bottom: 7%;
-        width: 118px;
-        gap: 16px;
-      }
-
-      .photo-layer .photo-gaze {
-        top: 31%;
-        left: max(34px, env(safe-area-inset-left));
-      }
-
-      .photo-layer .photo-shop {
-        width: 108px;
-      }
-
-      .photo-layer .photo-tears {
-        bottom: 13%;
-        left: max(46px, env(safe-area-inset-left));
-        width: 90px;
-      }
-
-      .photo-layer .photo-poster {
-        width: 105px;
-        margin-right: 4px;
-      }
-
-      .photo-layer .photo-live {
-        width: 96px;
-      }
-
-      .photo-layer .photo-dog {
-        top: 52%;
-        left: max(38px, env(safe-area-inset-left));
-        width: 98px;
-      }
-
-      .photo-layer .photo-bunny {
-        width: 84px;
-        margin-right: 14px;
       }
 
       .edge {
@@ -489,11 +270,12 @@
 
       .edge-bottom-left {
         left: max(34px, env(safe-area-inset-left));
-        font-size: 11px;
+        font-size: 12px;
       }
 
       .edge-bottom-right {
         right: max(34px, env(safe-area-inset-right));
+        font-size: 11px;
       }
     }
 
@@ -510,20 +292,9 @@
 </head>
 <body>
   <main class="stage">
-    <canvas id="scene" aria-label="两条光线缓慢盘旋而成的圣诞树"></canvas>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <canvas id="particles" role="img" aria-label="由三维粒子聚拢形成的绿色圣诞树，带有金色灯带、红蓝挂饰和树顶星"></canvas>
     <canvas id="motion" aria-hidden="true"></canvas>
-
-    <div class="photo-layer" aria-hidden="true">
-      <img class="photo-gaze" src="assets/rosy-1.png" alt="">
-      <img class="photo-tears" src="assets/rosy-3.png" alt="">
-      <img class="photo-dog" src="assets/rosy-5.png" alt="">
-      <div class="photo-stack-right">
-        <img class="photo-shop" src="assets/rosy-2.png" alt="">
-        <img class="photo-poster" src="assets/rosy-4.jpg" alt="">
-        <img class="photo-live" src="assets/rosy-7.png" alt="">
-        <img class="photo-bunny" src="assets/rosy-6.png" alt="">
-      </div>
-    </div>
 
     <h1 class="side-title" aria-label="圣诞快乐">
       <span style="--char: 0">圣</span>
@@ -531,541 +302,13 @@
       <span style="--char: 2">快</span>
       <span style="--char: 3">乐</span>
     </h1>
-    <h2 class="tree-title">Merry Christmas</h2>
-
     <div class="edge edge-brand">
-      <span>Christmas · 2026</span>
+      <span>2026</span>
     </div>
     <p class="edge edge-bottom-left">世界以痛吻我，我便纳之以尼</p>
     <p class="edge edge-bottom-right">For Zzy</p>
   </main>
 
-  <!--
-    The spiral projection is adapted from anvaka/atree.
-    Copyright (c) 2013-2026 Andrei Kashcha. MIT License.
-    https://github.com/anvaka/atree
-  -->
-  <script>
-    (() => {
-      const canvas = document.getElementById("scene");
-      const ctx = canvas.getContext("2d");
-      const motionCanvas = document.getElementById("motion");
-      const motionCtx = motionCanvas.getContext("2d");
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const params = new URLSearchParams(window.location.search);
-
-      const TAU = Math.PI * 2;
-      const THETA_MAX = Math.PI * 6;
-      const RATE = 1 / TAU;
-      const BASE_FACTOR = RATE / 3;
-      const LINE_SPACING = 1 / 26;
-      const LINE_LENGTH = LINE_SPACING / 1.8;
-      const spiralSpecs = [
-        {
-          offset: Math.PI * 0.95,
-          factor: BASE_FACTOR * 0.93,
-          rgb: [126, 75, 85],
-          alpha: 0.2,
-          width: 1.44,
-          glow: 0
-        },
-        {
-          offset: -Math.PI * 0.05,
-          factor: BASE_FACTOR * 0.93,
-          rgb: [146, 105, 68],
-          alpha: 0.2,
-          width: 1.44,
-          glow: 0
-        },
-        {
-          offset: Math.PI,
-          factor: BASE_FACTOR,
-          rgb: [158, 66, 91],
-          alpha: 0.58,
-          width: 1.9,
-          glow: 4
-        },
-        {
-          offset: 0,
-          factor: BASE_FACTOR,
-          rgb: [164, 106, 57],
-          alpha: 0.62,
-          width: 1.76,
-          glow: 5
-        }
-      ];
-
-      let width = 0;
-      let height = 0;
-      let dpr = 1;
-      let stars = [];
-      let treeSpirals = [];
-      let treeGeometry = {
-        centerX: 250,
-        top: 150,
-        height: 360,
-        radius: 160
-      };
-      let animationFrame = 0;
-      let startTime = 0;
-      let lastFrameTime = 0;
-      let pulsePhase = 0;
-      let tapBoost = 0;
-      let lastPointerAt = 0;
-      let comboCount = 0;
-      let particles = [];
-      let ripples = [];
-      let fpsFrameCount = 0;
-      let fpsWindowStart = 0;
-      const measureFps = params.get("fps") === "1";
-      const stage = document.querySelector(".stage");
-      const sparkPalette = [
-        [158, 66, 91],
-        [164, 106, 57],
-        [205, 130, 104],
-        [255, 246, 232]
-      ];
-
-      function project(theta, offset, factor) {
-        const x = theta * factor * Math.cos(theta + offset);
-        const z = -theta * factor * Math.sin(theta + offset);
-        const y = theta / THETA_MAX;
-        const depth = 1 - z * 0.28;
-        return {
-          x: treeGeometry.centerX + (x * treeGeometry.radius) / depth,
-          y: treeGeometry.top + y * treeGeometry.height + z * treeGeometry.height * 0.045,
-          depth,
-          t: y
-        };
-      }
-
-      function buildSpiral(spec) {
-        const segments = [];
-        let theta = 0;
-        while (theta < THETA_MAX) {
-          const step = Math.max(
-            LINE_LENGTH / Math.sqrt(RATE * RATE + spec.factor * spec.factor * theta * theta),
-            0.012
-          );
-          const next = Math.min(THETA_MAX, theta + step);
-          const segment = {
-            a: project(theta, spec.offset, spec.factor),
-            b: project(next, spec.offset, spec.factor),
-            t: theta / THETA_MAX
-          };
-          segments.push(segment);
-          theta = next;
-        }
-        return { ...spec, segments };
-      }
-
-      function seededRandom(seed) {
-        let value = seed >>> 0;
-        return () => {
-          value = (value * 1664525 + 1013904223) >>> 0;
-          return value / 4294967296;
-        };
-      }
-
-      function randomBetween(min, max) {
-        return min + Math.random() * (max - min);
-      }
-
-      function easeOutCubic(value) {
-        return 1 - Math.pow(1 - value, 3);
-      }
-
-      function spawnRipple(x, y, delay = 0, scale = 1) {
-        ripples.push({
-          x,
-          y,
-          age: delay,
-          duration: randomBetween(0.58, 0.84),
-          maxRadius: randomBetween(48, 86) * scale,
-          rgb: sparkPalette[Math.floor(Math.random() * 3)]
-        });
-      }
-
-      function spawnTapBurst(x, y, count = 14, strength = 1) {
-        spawnRipple(x, y, 0, strength);
-        spawnRipple(x, y, -0.07, 0.72 * strength);
-
-        for (let index = 0; index < count; index += 1) {
-          const angle = Math.random() * TAU;
-          const speed = randomBetween(32, 128) * strength;
-          const life = randomBetween(0.62, 1.24);
-          particles.push({
-            x,
-            y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - randomBetween(4, 32),
-            gravity: randomBetween(48, 92),
-            drag: randomBetween(0.84, 0.93),
-            life,
-            maxLife: life,
-            size: randomBetween(1.2, 3.2) * strength,
-            rotation: randomBetween(0, TAU),
-            spin: randomBetween(-5, 5),
-            kind: Math.random() > 0.72 ? "star" : "dot",
-            rgb: sparkPalette[Math.floor(Math.random() * sparkPalette.length)]
-          });
-        }
-
-        if (particles.length > 260) particles = particles.slice(-260);
-        tapBoost = Math.min(2.1, tapBoost + 0.55 * strength);
-      }
-
-      function rebuild() {
-        const rect = canvas.getBoundingClientRect();
-        width = Math.max(1, rect.width);
-        height = Math.max(1, rect.height);
-        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.scale(dpr, dpr);
-        motionCanvas.width = canvas.width;
-        motionCanvas.height = canvas.height;
-        motionCtx.setTransform(1, 0, 0, 1, 0, 0);
-        motionCtx.scale(dpr, dpr);
-
-        const random = seededRandom(1225);
-        const starCount = width < 520 ? 62 : 95;
-        stars = Array.from({ length: starCount }, () => ({
-          x: random() * width,
-          y: random() * height,
-          radius: 0.35 + random() * 1.15,
-          phase: random() * TAU,
-          speed: 0.18 + random() * 0.34,
-          warm: random() > 0.78
-        }));
-
-        treeGeometry = {
-          centerX: width / 2,
-          top: height * 0.18,
-          height: height * 0.54,
-          radius: Math.min(width * 0.36, height * 0.25)
-        };
-        treeSpirals = spiralSpecs.map(buildSpiral);
-        paintStaticLayer();
-      }
-
-      function drawBackground(target) {
-        const glow = target.createRadialGradient(width / 2, height * 0.47, 0, width / 2, height * 0.47, width * 0.72);
-        glow.addColorStop(0, "rgba(255, 250, 248, 0.62)");
-        glow.addColorStop(0.4, "rgba(255, 255, 255, 0.16)");
-        glow.addColorStop(1, "rgba(255, 255, 255, 0)");
-        target.fillStyle = glow;
-        target.fillRect(0, 0, width, height);
-
-        for (const star of stars) {
-          const twinkle = 0.34 + Math.sin(star.phase) * 0.12;
-          target.beginPath();
-          target.arc(star.x, star.y, star.radius, 0, TAU);
-          target.fillStyle = star.warm
-            ? `rgba(159, 101, 65, ${Math.max(0.06, twinkle)})`
-            : `rgba(91, 49, 61, ${Math.max(0.04, twinkle * 0.48)})`;
-          target.fill();
-        }
-      }
-
-      function traceSegments(target, segments, render) {
-        for (const segment of segments) {
-          if (!render(segment)) continue;
-          target.moveTo(segment.a.x, segment.a.y);
-          target.lineTo(segment.b.x, segment.b.y);
-        }
-      }
-
-      function drawTreeBase(target) {
-        target.lineCap = "round";
-        target.lineJoin = "round";
-
-        for (const spiral of treeSpirals) {
-          const [r, g, b] = spiral.rgb;
-          target.beginPath();
-          traceSegments(target, spiral.segments, () => true);
-          target.globalAlpha = spiral.alpha;
-          target.strokeStyle = `rgb(${r} ${g} ${b})`;
-          target.lineWidth = spiral.width;
-          target.shadowColor = spiral.glow ? `rgba(${r}, ${g}, ${b}, 0.3)` : "transparent";
-          target.shadowBlur = spiral.glow;
-          target.stroke();
-        }
-        target.globalAlpha = 1;
-        target.shadowBlur = 0;
-        drawTopStar(target);
-      }
-
-      function findSegmentIndex(segments, target) {
-        let low = 0;
-        let high = segments.length;
-        while (low < high) {
-          const middle = (low + high) >> 1;
-          if (segments[middle].t < target) low = middle + 1;
-          else high = middle;
-        }
-        return low;
-      }
-
-      function traceSegmentRange(target, segments, start, end) {
-        if (end <= start) return;
-        target.moveTo(segments[start].a.x, segments[start].a.y);
-        for (let index = start; index < end; index += 1) {
-          const point = segments[index].b;
-          target.lineTo(point.x, point.y);
-        }
-      }
-
-      function drawPulse(target, phase, boost = 0) {
-        const head = phase;
-        const tailStart = Math.max(0, head - 0.18);
-        const envelope = Math.min(1, head * 10, (1 - head) * 10);
-        const energy = 1 + boost * 0.55;
-        target.clearRect(0, 0, width, height);
-        target.save();
-        target.globalCompositeOperation = "source-over";
-        target.lineCap = "round";
-        target.lineJoin = "round";
-
-        for (const spiral of treeSpirals.slice(2)) {
-          const [r, g, b] = spiral.rgb;
-          const start = findSegmentIndex(spiral.segments, tailStart);
-          const end = findSegmentIndex(spiral.segments, head);
-          if (end <= start) continue;
-
-          target.beginPath();
-          traceSegmentRange(target, spiral.segments, start, end);
-          target.strokeStyle = `rgb(${r} ${g} ${b})`;
-
-          target.globalAlpha = Math.min(1, 0.045 * envelope * energy);
-          target.lineWidth = 7 + boost * 2.2;
-          target.stroke();
-
-          target.globalAlpha = Math.min(1, 0.13 * envelope * (1 + boost * 0.4));
-          target.lineWidth = 3.5 + boost * 0.9;
-          target.stroke();
-
-          target.globalAlpha = Math.min(1, 0.72 * envelope * (1 + boost * 0.35));
-          target.lineWidth = 1.8 + boost * 0.35;
-          target.stroke();
-
-          const glint = project(head, spiral.offset, spiral.factor);
-          target.beginPath();
-          target.arc(glint.x, glint.y, 2 + boost * 0.55, 0, TAU);
-          target.globalAlpha = Math.min(1, 0.85 * envelope * (1 + boost * 0.15));
-          target.fillStyle = `rgb(${r} ${g} ${b})`;
-          target.fill();
-        }
-        target.restore();
-      }
-
-      function drawTapEffects(target, deltaTime, boost) {
-        for (let index = ripples.length - 1; index >= 0; index -= 1) {
-          const ripple = ripples[index];
-          ripple.age += deltaTime;
-          if (ripple.age < 0) continue;
-          const progress = ripple.age / ripple.duration;
-          if (progress >= 1) {
-            ripples.splice(index, 1);
-            continue;
-          }
-          const [r, g, b] = ripple.rgb;
-          target.beginPath();
-          target.arc(
-            ripple.x,
-            ripple.y,
-            Math.max(0.1, easeOutCubic(progress) * ripple.maxRadius),
-            0,
-            TAU
-          );
-          target.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(1 - progress) * (1 - progress) * 0.58})`;
-          target.lineWidth = 1.8 - progress * 0.9;
-          target.stroke();
-        }
-
-        for (let index = particles.length - 1; index >= 0; index -= 1) {
-          const particle = particles[index];
-          particle.life -= deltaTime;
-          if (particle.life <= 0) {
-            particles.splice(index, 1);
-            continue;
-          }
-          const damping = Math.pow(particle.drag, deltaTime * 60);
-          particle.vx *= damping;
-          particle.vy = particle.vy * damping + particle.gravity * deltaTime;
-          particle.x += particle.vx * deltaTime;
-          particle.y += particle.vy * deltaTime;
-          particle.rotation += particle.spin * deltaTime;
-
-          const alpha = Math.min(1, particle.life / 0.34);
-          const [r, g, b] = particle.rgb;
-          target.save();
-          target.globalAlpha = alpha;
-          target.translate(particle.x, particle.y);
-          target.rotate(particle.rotation);
-          target.fillStyle = `rgb(${r} ${g} ${b})`;
-          target.shadowColor = `rgba(${r}, ${g}, ${b}, 0.72)`;
-          target.shadowBlur = particle.kind === "star" ? 9 : 6;
-          target.beginPath();
-          if (particle.kind === "star") {
-            for (let point = 0; point < 8; point += 1) {
-              const radius = point % 2 === 0 ? particle.size * 1.85 : particle.size * 0.46;
-              const angle = (point * Math.PI) / 4;
-              const x = Math.cos(angle) * radius;
-              const y = Math.sin(angle) * radius;
-              if (point === 0) target.moveTo(x, y);
-              else target.lineTo(x, y);
-            }
-            target.closePath();
-          } else {
-            target.arc(0, 0, particle.size, 0, TAU);
-          }
-          target.fill();
-          target.restore();
-        }
-
-        if (boost > 0.025) {
-          const x = treeGeometry.centerX;
-          const y = treeGeometry.top;
-          const radius = Math.max(24, Math.min(94, boost * 42));
-          const glow = target.createRadialGradient(x, y, 0, x, y, radius);
-          glow.addColorStop(0, `rgba(255, 246, 232, ${Math.min(0.76, boost * 0.42)})`);
-          glow.addColorStop(0.28, `rgba(231, 153, 127, ${Math.min(0.42, boost * 0.23)})`);
-          glow.addColorStop(1, "rgba(255, 255, 255, 0)");
-          target.save();
-          target.fillStyle = glow;
-          target.beginPath();
-          target.arc(x, y, radius, 0, TAU);
-          target.fill();
-          target.restore();
-        }
-      }
-
-      function drawTopStar(target) {
-        const x = treeGeometry.centerX;
-        const y = treeGeometry.top;
-        const size = Math.max(16, Math.min(26, width * 0.047));
-
-        target.save();
-        target.translate(x, y);
-        target.shadowColor = "rgba(255, 250, 247, 0.92)";
-        target.shadowBlur = 22;
-        target.fillStyle = "rgba(143, 75, 68, 0.9)";
-        target.beginPath();
-        target.moveTo(0, -size);
-        target.lineTo(size * 0.3, -size * 0.3);
-        target.lineTo(size, 0);
-        target.lineTo(size * 0.3, size * 0.3);
-        target.lineTo(0, size);
-        target.lineTo(-size * 0.3, size * 0.3);
-        target.lineTo(-size, 0);
-        target.lineTo(-size * 0.3, -size * 0.3);
-        target.closePath();
-        target.fill();
-        target.restore();
-      }
-
-      function paintStaticLayer() {
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.scale(dpr, dpr);
-        drawBackground(ctx);
-        drawTreeBase(ctx);
-      }
-
-      function render(now) {
-        if (!startTime) startTime = now;
-        const deltaTime = lastFrameTime
-          ? Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000))
-          : 1 / 60;
-        lastFrameTime = now;
-        tapBoost *= Math.exp(-deltaTime * 1.7);
-        if (tapBoost < 0.005) tapBoost = 0;
-        pulsePhase = (pulsePhase + deltaTime * (0.22 + tapBoost * 0.34)) % 1;
-        motionCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawPulse(motionCtx, pulsePhase, tapBoost);
-        drawTapEffects(motionCtx, deltaTime, tapBoost);
-
-        if (measureFps) {
-          if (!fpsWindowStart) fpsWindowStart = now;
-          fpsFrameCount += 1;
-          if (now - fpsWindowStart >= 1000) {
-            const measuredFps = Math.round((fpsFrameCount * 1000) / (now - fpsWindowStart));
-            document.documentElement.dataset.fps = String(measuredFps);
-            fpsFrameCount = 0;
-            fpsWindowStart = now;
-          }
-        }
-        animationFrame = window.requestAnimationFrame(render);
-      }
-
-      function startRendering() {
-        window.cancelAnimationFrame(animationFrame);
-        rebuild();
-        startTime = 0;
-        lastFrameTime = 0;
-        pulsePhase = 0;
-        tapBoost = 0;
-        lastPointerAt = 0;
-        comboCount = 0;
-        particles.length = 0;
-        ripples.length = 0;
-        fpsFrameCount = 0;
-        fpsWindowStart = 0;
-        delete document.documentElement.dataset.fps;
-        if (reduceMotion) {
-          motionCtx.clearRect(0, 0, width, height);
-        } else {
-          animationFrame = window.requestAnimationFrame(render);
-        }
-      }
-
-      stage.addEventListener(
-        "pointerdown",
-        (event) => {
-          if ((event.pointerType === "mouse" && event.button !== 0) || reduceMotion) return;
-          const rect = motionCanvas.getBoundingClientRect();
-          const x = Math.max(0, Math.min(width, event.clientX - rect.left));
-          const y = Math.max(0, Math.min(height, event.clientY - rect.top));
-          const now = performance.now();
-          comboCount = now - lastPointerAt < 900 ? comboCount + 1 : 1;
-          lastPointerAt = now;
-
-          const photo =
-            event.target instanceof Element
-              ? event.target.closest(".photo-layer img")
-              : null;
-          const count = (photo ? 20 : 14) + Math.min(comboCount - 1, 5) * 2;
-          spawnTapBurst(x, y, count, photo ? 1.15 : 1);
-
-          if (photo) {
-            photo.classList.remove("is-tapped");
-            void photo.offsetWidth;
-            photo.classList.add("is-tapped");
-            window.setTimeout(() => photo.classList.remove("is-tapped"), 650);
-          }
-
-          if (comboCount > 0 && comboCount % 5 === 0) {
-            for (let index = 0; index < 4; index += 1) {
-              spawnTapBurst(
-                treeGeometry.centerX + randomBetween(-1, 1) * treeGeometry.radius * 0.9,
-                treeGeometry.top + randomBetween(0.12, 0.78) * treeGeometry.height,
-                12,
-                0.9
-              );
-            }
-            tapBoost = Math.min(2.4, tapBoost + 0.5);
-          }
-        },
-        { passive: true }
-      );
-
-      window.addEventListener("resize", startRendering, { passive: true });
-      window.addEventListener("orientationchange", startRendering, { passive: true });
-
-      startRendering();
-    })();
-  </script>
+  <script src="tree.js?v=apple-62"></script>
 </body>
 </html>
