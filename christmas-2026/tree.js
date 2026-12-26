@@ -45,6 +45,7 @@
     particleData: new Float32Array(0),
     particleCount: 0,
     bufferParticles: 0,
+    giftCount: 0,
     textParticles: [],
     progress: fixedProgress == null ? 0 : fixedProgress,
     tapBoost: 0,
@@ -57,6 +58,10 @@
     startTime: 0,
     lastFrameTime: 0,
     raf: 0,
+    qualityLevel: 1,
+    perfWarmup: 0,
+    perfSampleTime: 0,
+    perfSampleFrames: 0,
     fpsFrames: 0,
     fpsWindowStart: 0,
     particles: [],
@@ -119,7 +124,7 @@
   function isLowPowerDevice() {
     const memory = Number(navigator.deviceMemory) || 8;
     const cores = Number(navigator.hardwareConcurrency) || 8;
-    return memory <= 4 || cores <= 4;
+    return memory <= 2 || cores <= 2;
   }
 
   function chooseParticleCount() {
@@ -127,10 +132,13 @@
     if (Number.isFinite(forced)) return clamp(forced, 2000, 30000);
 
     const lowPower = isLowPowerDevice();
-    if (state.width <= 360) return lowPower ? 9000 : 12500;
-    if (state.width <= 430) return lowPower ? 11000 : 15000;
-    if (state.width <= 820) return lowPower ? 13000 : 17000;
-    return lowPower ? 16000 : 22000;
+    let count;
+    if (state.width <= 360) count = lowPower ? 13000 : 20000;
+    else if (state.width <= 430) count = lowPower ? 16000 : 24000;
+    else if (state.width <= 820) count = lowPower ? 18000 : 28000;
+    else count = lowPower ? 22000 : 34000;
+    const qualityScale = [0.68, 0.84, 1][state.qualityLevel + 1] || 1;
+    return Math.round(count * qualityScale);
   }
 
   function compileShader(context, type, source) {
@@ -377,11 +385,15 @@
             length(point - vec2(-0.22, -0.22))
           );
           color = mix(vColor, vec3(1.0), core * 0.40 + shine * 0.44);
-        } else {
+        } else if (vKind < 3.5) {
           float dist = sqrt(distSq);
           core = smoothstep(0.68, 0.12, dist);
           halo = smoothstep(1.0, 0.32, dist) * 0.18;
           color = mix(vColor, vec3(1.0), core * 0.34);
+        } else {
+          float square = max(abs(point.x), abs(point.y));
+          core = smoothstep(0.80, 0.56, square);
+          color = mix(vColor, vec3(1.0), core * 0.14);
         }
 
         float alpha = clamp((core * 0.94 + halo) * vAlpha, 0.0, 1.0);
@@ -490,6 +502,7 @@
     const ribbonBudget = Math.round(count * 0.150);
     const ornamentBudget = Math.round(count * 0.040);
     const bulbBudget = Math.max(64, Math.round(count * 0.010));
+    const giftBudget = Math.round(count * 0.032);
     const trunkBudget = Math.max(260, Math.round(count * 0.032));
     const coreBudget = Math.round(count * 0.190);
     const branchBudget =
@@ -500,6 +513,7 @@
       ribbonBudget -
       ornamentBudget -
       bulbBudget -
+      giftBudget -
       trunkBudget -
       coreBudget;
 
@@ -864,6 +878,204 @@
         h: point.y,
         bend: 0.9 + random() * 0.2
       });
+    }
+
+    const preferredGiftCount =
+      state.width <= 430 ? 8 : state.width <= 820 ? 11 : 14;
+    const giftCount = Math.min(
+      preferredGiftCount,
+      Math.max(4, Math.floor(giftBudget / 40))
+    );
+    state.giftCount = giftCount;
+    const giftPalettes = [
+      {
+        box: [0.78, 0.055, 0.13],
+        ribbon: [1.0, 0.72, 0.16],
+        bow: [1.0, 0.88, 0.52]
+      },
+      {
+        box: [0.055, 0.25, 0.74],
+        ribbon: [1.0, 0.78, 0.24],
+        bow: [1.0, 0.92, 0.64]
+      },
+      {
+        box: [0.52, 0.075, 0.46],
+        ribbon: [1.0, 0.74, 0.26],
+        bow: [1.0, 0.90, 0.55]
+      },
+      {
+        box: [0.88, 0.34, 0.035],
+        ribbon: [0.80, 0.06, 0.16],
+        bow: [1.0, 0.86, 0.50]
+      }
+    ];
+    const gifts = [];
+    for (let index = 0; index < giftCount; index += 1) {
+      const h = lerp(0.24, 0.76, (index + 0.45) / giftCount);
+      const theta = index * 2.3999632 + 0.58;
+      const radius = coneEnvelope(h) * lerp(0.78, 0.91, random());
+      const boxWidth = lerp(0.118, 0.150, random());
+      const giftPalette = giftPalettes[(index * 3 + 1) % giftPalettes.length];
+      gifts.push({
+        x: Math.cos(theta) * radius,
+        y: h,
+        z: Math.sin(theta) * radius,
+        width: boxWidth,
+        height: boxWidth * lerp(0.78, 0.90, random()),
+        depth: boxWidth * lerp(0.84, 0.98, random()),
+        box: giftPalette.box,
+        ribbon: giftPalette.ribbon,
+        bow: giftPalette.bow
+      });
+    }
+
+    const bowShape = [
+      { u: 0, v: 0.69, size: 4.55, kind: 1 },
+      { u: -0.17, v: 0.75, size: 3.55, kind: 2 },
+      { u: 0.17, v: 0.75, size: 3.55, kind: 2 },
+      { u: -0.31, v: 0.68, size: 3.15, kind: 2 },
+      { u: 0.31, v: 0.68, size: 3.15, kind: 2 },
+      { u: -0.23, v: 0.83, size: 2.95, kind: 2 },
+      { u: 0.23, v: 0.83, size: 2.95, kind: 2 }
+    ];
+    const giftsPerBase = Math.floor(giftBudget / giftCount);
+    const extraGifts = giftBudget % giftCount;
+    for (let giftIndex = 0; giftIndex < giftCount; giftIndex += 1) {
+      const gift = gifts[giftIndex];
+      const share = giftsPerBase + (giftIndex < extraGifts ? 1 : 0);
+      const bowPerPanel = share >= 84 ? 7 : share >= 56 ? 5 : 3;
+      const bowCount = bowPerPanel * 2;
+      const panelBudget = Math.floor((share - 2 - bowCount) / 2);
+      const stringCount = share - bowCount - panelBudget * 2;
+
+      const emitGift = (panel, lu, lv, color, size, alpha, kind) => {
+        const x = panel === 0 ? gift.x + lu * gift.width : gift.x;
+        const z = panel === 0 ? gift.z : gift.z + lu * gift.depth;
+        const y = clamp(
+          gift.y + lv * gift.height * yScale,
+          0.075,
+          0.86
+        );
+        addParticle(store, random, {
+          target: [x, y, z],
+          color,
+          size,
+          alpha,
+          kind,
+          h: y,
+          bend: 0.82 + random() * 0.20
+        });
+      };
+
+      for (let slot = 0; slot < stringCount; slot += 1) {
+        const panel = slot % 2;
+        const step = slot / Math.max(1, stringCount - 1);
+        emitGift(
+          panel,
+          (random() - 0.5) * 0.045,
+          lerp(0.88, 1.18, step),
+          mixColor(gift.ribbon, palette.champagne, 0.26),
+          lerp(2.55, 3.05, random()),
+          lerp(0.9, 1.0, random()),
+          2
+        );
+      }
+
+      for (let slot = 0; slot < bowCount; slot += 1) {
+        const panel = slot % 2;
+        const shape = bowShape[Math.floor(slot / 2)];
+        emitGift(
+          panel,
+          shape.u + (random() - 0.5) * 0.028,
+          shape.v + (random() - 0.5) * 0.026,
+          mixColor(gift.bow, palette.frost, random() * 0.10),
+          shape.size * lerp(0.94, 1.04, random()),
+          lerp(0.95, 1.0, random()),
+          shape.kind
+        );
+      }
+
+      const columns =
+        panelBudget >= 28
+          ? 7
+          : panelBudget >= 15
+            ? 5
+            : panelBudget >= 8
+              ? 4
+              : 2;
+      const rows = Math.max(1, Math.floor(panelBudget / columns));
+      const gridCount = columns * rows;
+      const ribbonColumn = Math.floor(columns / 2);
+      const ribbonRow = Math.floor(rows / 2);
+      for (let panel = 0; panel < 2; panel += 1) {
+        for (let row = 0; row < rows; row += 1) {
+          for (let column = 0; column < columns; column += 1) {
+            const lu =
+              column / (columns - 1) -
+              0.5 +
+              (random() - 0.5) * (0.035 / (columns - 1));
+            const lv =
+              row / (rows - 1) -
+              0.5 +
+              (random() - 0.5) * (0.035 / (rows - 1));
+            const onRibbon =
+              column === ribbonColumn || row === ribbonRow;
+            if (onRibbon) {
+              emitGift(
+                panel,
+                lu,
+                lv,
+                mixColor(gift.ribbon, palette.frost, random() * 0.13),
+                lerp(3.45, 3.85, random()),
+                lerp(0.97, 1.0, random()),
+                4
+              );
+            } else {
+              const topLight = 1 - row / Math.max(1, rows - 1);
+              const boxShade =
+                panel === 0
+                  ? mixColor(gift.box, palette.deep, 0.07)
+                  : mixColor(gift.box, palette.deep, 0.14);
+              emitGift(
+                panel,
+                lu,
+                lv,
+                mixColor(
+                  boxShade,
+                  palette.frost,
+                  0.025 + topLight * 0.07 + random() * 0.025
+                ),
+                lerp(3.1, 3.55, random()),
+                lerp(0.96, 1.0, random()),
+                4
+              );
+            }
+          }
+        }
+
+        for (
+          let extra = gridCount;
+          extra < panelBudget;
+          extra += 1
+        ) {
+          const vertical = extra % 2 === 0;
+          const lu = vertical
+            ? (random() - 0.5) * (0.055 / (columns - 1))
+            : random() - 0.5;
+          const lv = vertical
+            ? random() - 0.5
+            : (random() - 0.5) * (0.055 / (rows - 1));
+          emitGift(
+            panel,
+            lu,
+            lv,
+            mixColor(gift.bow, palette.frost, random() * 0.08),
+            lerp(2.45, 3.1, random()),
+            lerp(0.93, 1.0, random()),
+            2
+          );
+        }
+      }
     }
 
     // Sparkling ring and soft snow haze under the base, without a solid plate.
@@ -1309,6 +1521,8 @@
     paintStaticLayer();
 
     document.documentElement.dataset.treePoints = String(state.particleCount);
+    document.documentElement.dataset.treeQuality = String(state.qualityLevel);
+    document.documentElement.dataset.treeGifts = String(state.giftCount);
     document.documentElement.dataset.treeRenderer = glState ? "webgl" : "canvas2d";
   }
 
@@ -1356,7 +1570,7 @@
     context.uniform1f(resources.uniforms.yaw, yaw);
     context.uniform1f(
       resources.uniforms.sizeScale,
-      clamp(tree.radius / 122, 0.82, 1.48)
+      clamp(tree.radius / 105, 0.95, 1.56)
     );
     context.uniform4f(
       resources.uniforms.treeRect,
@@ -1482,7 +1696,7 @@
       const alpha = baseAlpha * twinkle * lerp(0.58, 1, local);
       const radius =
         (kind > 1.5 && kind < 2.5 ? size : Math.max(0.62, size * 0.56)) *
-        clamp(tree.radius / 122, 0.82, 1.4) *
+        clamp(tree.radius / 105, 0.95, 1.52) *
         (1 + boost * 0.16);
       const rr = Math.round(lerp(r, 0.82, easterEase * 0.58) * 255);
       const gg = Math.round(lerp(g, 0.96, easterEase * 0.58) * 255);
@@ -1826,15 +2040,43 @@
     if (!reduceMotion) drawTapEffects(fxCtx, deltaTime, boostValue);
   }
 
+  function monitorPerformance(rawDelta) {
+    if (rawDelta > 0.15) {
+      state.perfSampleTime = 0;
+      state.perfSampleFrames = 0;
+      return;
+    }
+    if (state.perfWarmup < 1.4) {
+      state.perfWarmup += rawDelta;
+      return;
+    }
+    state.perfSampleTime += rawDelta;
+    state.perfSampleFrames += 1;
+    if (state.perfSampleTime < 1.5) return;
+
+    const averageFrameTime =
+      state.perfSampleTime / Math.max(1, state.perfSampleFrames);
+    state.perfSampleTime = 0;
+    state.perfSampleFrames = 0;
+    if (averageFrameTime > 0.028 && state.qualityLevel > -1) {
+      state.qualityLevel -= 1;
+      rebuild();
+    }
+  }
+
   function render(now) {
     if (!state.startTime) state.startTime = now;
     const elapsed = (now - state.startTime) / 1000;
-    const deltaTime = state.lastFrameTime
-      ? Math.min(0.05, Math.max(0.001, (now - state.lastFrameTime) / 1000))
+    const rawDelta = state.lastFrameTime
+      ? Math.max(0.001, (now - state.lastFrameTime) / 1000)
       : 1 / 60;
+    const deltaTime = Math.min(0.05, rawDelta);
     state.lastFrameTime = now;
 
     drawFrame(elapsed, reduceMotion ? 0 : deltaTime);
+    if (!reduceMotion && fixedProgress == null) {
+      monitorPerformance(rawDelta);
+    }
 
     if (measureFps) {
       if (!state.fpsWindowStart) state.fpsWindowStart = now;
@@ -1854,6 +2096,10 @@
 
   function startRendering() {
     window.cancelAnimationFrame(state.raf);
+    state.qualityLevel = 1;
+    state.perfWarmup = 0;
+    state.perfSampleTime = 0;
+    state.perfSampleFrames = 0;
     rebuild();
     state.startTime = 0;
     state.lastFrameTime = 0;
